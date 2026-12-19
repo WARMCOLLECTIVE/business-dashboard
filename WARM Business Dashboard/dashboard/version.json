@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "released": "2026-12-18",
+  "notes": [
+    "First release of WARM Studio."
+  ],
+  "files": [
+    "index.html",
+    "js/jspdf.umd.min.js",
+    "fonts/AlbertSans-Variable-latin.woff2",
+    "fonts/AlbertSans-Variable-latin-ext.woff2",
+    "fonts/IvyPrestoDisplay-Thin.woff",
+    "fonts/IvyPrestoDisplay-ThinItalic.otf"
+  ]
+}

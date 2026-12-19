@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WARM Studio</title>
+<meta name="warm-studio-version" content="1.0.0">
+<meta name="claude:search" content="A dashboard for freelance photographers and creatives: a Today page with a short intro, to-dos, follow-ups, the day's agenda and money, small charts for the week, income, pitches and goals; projects as cards with where things stand; a warm and cold pitch tracker; finances with tax categories, receipts, subscriptions and a life budget; long-term goals; an Instagram grid; and a setup checklist. Widgets can be moved, the logo changed, and two styles switched with a colour wheel.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"IvyPresto Display";src:url("fonts/IvyPrestoDisplay-Thin.woff") format("woff");font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:"IvyPresto Display";src:url("fonts/IvyPrestoDisplay-ThinItalic.otf") format("opentype");font-weight:100 400;font-style:italic;font-display:swap}
+@font-face{font-family:"Albert Sans";src:url("fonts/AlbertSans-Variable-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Albert Sans";src:url("fonts/AlbertSans-Variable-latin-ext.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+
+/* ---------- two styles ---------- */
+:root,[data-theme="studio"]{--page:#FFFFFF;--ink:#000000;--text:#111111;--muted:#5E5A52;--accent:#AF956F;--pop:#D4DE4A;--soft:#F3ECE1;--line:#E4E4E4;--card:#FFFFFF;--dark:#2E2C23;--dark2:#3A372C;--darkline:#4A4639;--darktext:#CFC8B6;
+  --serif:"IvyPresto Display",Georgia,serif;--sans:"Albert Sans",system-ui,sans-serif;--hw:100;--hls:-.02em;--h1:clamp(44px,7vw,84px);--h2:30px;--big:56px;--rad:4px;--btn:#000000;--btnt:#FFFFFF;--emc:inherit;--ems:italic;--emw:100;color-scheme:light}
+[data-theme="clay"]{--page:#F2EEE7;--ink:#2B2622;--text:#3A332D;--muted:#7C7065;--accent:#C0623B;--pop:#F0C987;--soft:#E8DFD2;--line:#DDD3C5;--card:#FBF8F3;--dark:#3A2E27;--dark2:#4A3B32;--darkline:#5C4B40;--darktext:#E2D3C3;
+  --serif:"Archivo",system-ui,sans-serif;--sans:"Albert Sans",system-ui,sans-serif;--hw:800;--hls:-.035em;--h1:clamp(38px,6vw,68px);--h2:22px;--big:46px;--rad:18px;--btn:#C0623B;--btnt:#FFFFFF;--emc:#C0623B;--ems:normal;--emw:800}
+[data-theme="clay"] h1,[data-theme="clay"] h2,[data-theme="clay"] .rbig,[data-theme="clay"] .big,[data-theme="clay"] .logo .mark{font-stretch:125%}
+
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column;transition:background .3s}
+[hidden]{display:none!important}
+button,input,select,textarea{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;width:100%}
+em{font-style:var(--ems);color:var(--emc);font-weight:var(--emw)}
+/* header */
+.top{padding:22px 0 0}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px;min-height:34px}
+.logo .mark{font-family:var(--serif);font-weight:calc(var(--hw) + 300);font-size:17px;letter-spacing:.22em;color:var(--ink)}
+[data-theme="clay"] .logo .mark{letter-spacing:.04em;font-weight:900}
+.logo img{height:34px;width:auto;display:block}
+.logo .tag{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600}
+@media(max-width:560px){.logo .tag{display:none}.pop{right:12px;left:12px;width:auto}}
+.logo-ed{display:none;gap:8px;align-items:center}
+body.editing .logo-ed{display:flex}
+.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--muted);cursor:pointer;background:none;border:0;padding:4px}
+.sw i{width:36px;height:20px;border-radius:99px;background:var(--line);position:relative;transition:.2s}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.sw[aria-pressed="true"] i{background:var(--ink)}.sw[aria-pressed="true"] i::after{left:18px}
+.wheel{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;background:conic-gradient(#AF956F 0 25%,#D4DE4A 0 50%,#C0623B 0 75%,#F0C987 0);box-shadow:0 0 0 3px var(--page),0 0 0 4px var(--line);transition:transform .4s}
+.wheel:hover{transform:rotate(90deg)}
+.pop{position:absolute;right:24px;top:64px;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px;width:300px;box-shadow:0 20px 40px -20px rgba(0,0,0,.35)}
+.pop h3{margin:0 0 10px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.thm{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:transparent;border-radius:10px;padding:10px;margin-top:8px;cursor:pointer;color:var(--text)}
+.thm[aria-pressed="true"]{outline:2px solid var(--ink)}
+.thm .aa{font-size:30px;line-height:1;width:54px}
+.thm .sws{display:flex;gap:4px;margin-top:5px}.thm .sws i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.1)}
+.thm b{display:block;font-size:13.5px}.thm small{color:var(--muted);font-size:12px}
+/* hero */
+
+.eyebrow{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 12px}
+h1{font-family:var(--serif);font-weight:var(--hw);font-size:var(--h1);line-height:.98;letter-spacing:var(--hls);margin:0;color:var(--ink)}
+.intro{max-width:64ch;margin:18px 0 0;color:var(--text);font-size:clamp(15px,2vw,17.5px);line-height:1.55}
+.intro b{font-weight:600;color:var(--ink)}
+nav.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 26px;padding:30px 0 0;max-width:1140px;margin:0 auto}
+nav.tabs a{text-decoration:none;font-family:var(--serif);font-weight:var(--hw);font-size:clamp(24px,3vw,36px);line-height:1.15;letter-spacing:var(--hls);color:#A9A9A9;display:inline-flex;align-items:flex-start;gap:3px;transition:color .2s}
+nav.tabs a.it{font-style:var(--ems)}
+nav.tabs a sup{font-family:var(--sans);font-style:normal;font-weight:400;font-size:10px;letter-spacing:.04em;margin-top:.5em;color:#B9B9B9}
+nav.tabs a:hover{color:var(--muted)}
+nav.tabs a[aria-current="page"]{color:var(--ink)}
+[data-theme="clay"] nav.tabs a{font-stretch:100%;font-size:clamp(20px,2.4vw,28px);color:#B7ACA0}[data-theme="clay"] nav.tabs a[aria-current="page"]{color:var(--ink)}[data-theme="clay"] nav.tabs a.it[aria-current="page"]{color:var(--accent)}
+@media(max-width:640px){nav.tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;gap:20px}nav.tabs a{flex:none}}
+.hero{padding:64px 0 6px;text-align:center}
+.hero .num{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+.hero h1{font-size:clamp(46px,8vw,104px)}
+.hero .date{font-size:15px;color:var(--muted);margin:8px 0 0}
+.hero .intro{margin:22px auto 0;max-width:62ch}
+main.wrap{padding-top:56px;padding-bottom:70px;flex:1}
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.wcol{display:flex;flex-direction:column;gap:20px;min-height:40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:22px 22px 24px}
+.panel h2,.calbar h2{font-family:var(--serif);font-weight:var(--hw);font-size:var(--h2);letter-spacing:var(--hls);line-height:1.05;margin:0 0 4px;color:var(--ink)}
+.panel .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.dark{background:var(--dark);color:#FCFAF6;border-color:var(--dark);box-shadow:0 18px 40px -24px rgba(46,44,35,.6)}
+.dark h2{color:#FCFAF6}.dark .sub{color:var(--darktext)}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--pop);font-weight:700;margin:0 0 4px}
+.big,.rbig{font-family:var(--serif);font-weight:var(--hw);font-size:var(--big);line-height:1;margin:2px 0;letter-spacing:var(--hls)}
+.cap{color:var(--darktext);font-size:13px;margin:0 0 12px}
+.rrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:14px;border-top:1px solid var(--darkline)}
+.rrow .k{color:var(--darktext)}.rrow .v{font-weight:700;font-variant-numeric:tabular-nums}.rrow .v.c{color:var(--pop)}
+/* edit mode */
+.wbar{display:none;align-items:center;justify-content:space-between;gap:10px;margin:-8px -8px 12px;padding:6px 10px;border:1px dashed var(--accent);border-radius:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--accent);cursor:grab}
+body.editing .wbar{display:flex}
+body.editing .w{outline:1px dashed var(--line);outline-offset:4px}
+.w.drag{opacity:.4}.w.over{box-shadow:0 -4px 0 0 var(--accent)}
+.wcol.over{outline:2px dashed var(--accent);outline-offset:6px;border-radius:var(--rad)}
+.wbar button{background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;text-decoration:underline}
+.dark .wbar{border-color:var(--pop);color:var(--pop)}
+.hidden-strip{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;background:var(--soft);border-radius:var(--rad);font-size:12.5px;color:var(--muted)}
+body.editing .hidden-strip{display:flex}
+.chipb{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--text);cursor:pointer}
+/* forms */
+input[type=number],input[type=text],input[type=date],input[type=email],input[type=url],select,textarea{width:100%;font-size:15px;color:var(--ink);font-weight:500;background:var(--page);border:1px solid var(--line);border-radius:calc(var(--rad) / 2 + 4px);padding:10px 13px}
+[data-theme="studio"] input[type=number],[data-theme="studio"] input[type=text],[data-theme="studio"] input[type=date],[data-theme="studio"] input[type=email],[data-theme="studio"] input[type=url],[data-theme="studio"] select,[data-theme="studio"] textarea{border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:10px 2px;background:transparent}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23AF956F' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px!important}
+.field{margin-bottom:12px}.field>label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:12px 20px;border-radius:999px;cursor:pointer;border:1px solid var(--btn);background:var(--btn);color:var(--btnt);min-height:42px}
+.btn.sec{background:transparent;border-color:var(--accent);color:var(--ink)}
+.btn.sm{padding:8px 14px;min-height:34px;font-size:10.5px}
+.lnk{background:none;border:0;color:var(--muted);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
+.ccy{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.ccy button{border:0;background:transparent;padding:8px 15px;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-radius:99px}
+.ccy button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+/* lists */
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.chk li:first-child{border-top:0}
+.chk.wide li{grid-template-columns:74px minmax(0,1fr) auto}
+.chk input[type=checkbox]{width:19px;height:19px;accent-color:var(--ink);margin:0}
+.chk li.done .t{color:var(--muted);text-decoration:line-through}
+.chk small{display:block;color:var(--muted);font-size:12.5px}
+.pill{display:inline-block;text-align:center;font-size:11px;font-weight:600;letter-spacing:.04em;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--text);white-space:nowrap}
+.pill.hot{background:var(--pop);color:#1a1a1a}.pill.ink{background:var(--accent);color:#fff}
+.empty{color:var(--muted);font-size:14px;margin:4px 0}
+.agenda{list-style:none;margin:0;padding:0}
+.agenda li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--darkline);font-size:14px}
+.agenda li:first-child{border-top:0}
+.agenda .tm{color:var(--pop);font-weight:700;font-variant-numeric:tabular-nums}
+.agenda small{display:block;color:var(--darktext);font-size:12px}
+/* charts */
+.chart{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--sans);font-size:10.5px;fill:var(--muted)}
+.dark .chart text{fill:var(--darktext)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.stack{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--soft);margin:6px 0 4px}
+.stack i{display:block;height:100%}
+.rings{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px}
+.ring{text-align:center;font-size:12px;color:var(--text)}
+.ring svg{width:76px;height:76px;display:block;margin:0 auto 6px}
+.ring b{display:block;font-weight:600;line-height:1.25}
+/* calendar */
+.calbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--line)}
+.cal .dw{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cal .dc{min-height:104px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.cal .dc.out{background:var(--soft);opacity:.7}
+.cal .dc .n{font-family:var(--serif);font-weight:var(--hw);font-size:22px;color:var(--ink);line-height:1}
+.cal .dc.now .n{background:var(--accent);color:#fff!important;color:var(--page);border-radius:99px;padding:3px 8px;font-size:13px;font-family:var(--sans);font-weight:700;align-self:flex-start}
+.ev{font-size:11.5px;line-height:1.3;padding:3px 6px;border-radius:4px;background:#D4C6A6;color:#2A241B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.p{background:#F1F38E}.ev.d{background:#E9D7C0}.ev.t{background:#EFEDE9}
+/* rule chips */
+.ev.col{background:#E9DFCF;color:#5C4A2E;border-left:3px solid var(--accent)}
+.ev.r{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+[data-theme="clay"] .ev{background:#E3CDB8}[data-theme="clay"] .ev.p{background:#F0C987}[data-theme="clay"] .ev.d{background:#E7B49C}[data-theme="clay"] .ev.t{background:#E8E1D6}
+@media(max-width:640px){.cal .dc{min-height:64px}.ev{font-size:9.5px;padding:2px 3px}}
+.arrow{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:17px;color:var(--ink)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text);margin:0 0 12px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* projects */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;gap:11px}
+.pcard .cl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.stages{display:flex;gap:4px}.stages i{flex:1;height:5px;border-radius:3px;background:var(--line)}.stages i.on{background:var(--accent)}.stages i.cur{background:#8A7350}
+.where{background:var(--soft);border-radius:calc(var(--rad) / 2 + 4px);padding:11px 13px;font-size:14px;color:var(--text)}
+.where small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+.facts{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.facts b{color:var(--ink);font-weight:600}
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td select,td input{font-size:13.5px!important;padding:5px 28px 5px 2px!important}
+td input{padding:5px 2px!important}
+td a{color:var(--text)}
+@media(max-width:640px){.stack-t thead{display:none}.stack-t tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack-t td{display:flow-root;border:0;padding:3px 0 3px 7.5em}.stack-t td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.stack-t td:empty{display:none}.stack-t td.num{text-align:left}}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.bar .tr{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--accent)}.bar .tr i.over{background:var(--ink)}
+.bar .v{font-variant-numeric:tabular-nums;font-weight:600}
+/* pitches */
+.pkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:22px}
+@media(max-width:900px){.pkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kp{display:flex;flex-direction:column;justify-content:space-between;min-height:150px}
+.kp .k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kp.dark .k{color:var(--pop)}
+.kp .big{color:var(--ink);font-size:clamp(44px,5vw,64px)}.kp.dark .big{color:#FCFAF6}
+.kp small{font-size:12.5px;color:var(--muted)}.kp.dark small{color:var(--darktext)}
+.funnel{display:flex;flex-direction:column;gap:8px}
+.fr{display:grid;grid-template-columns:86px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:13px}
+.fr .fb{height:26px;background:var(--soft);border-radius:4px;position:relative;overflow:hidden}
+.fr .fb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.fr b{font-weight:700;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.tl{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end}
+.tl .d{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--muted)}
+.tl .dots{display:flex;flex-direction:column-reverse;gap:3px;min-height:64px;justify-content:flex-start}
+.tl .dots i{width:14px;height:14px;border-radius:50%;background:var(--accent);display:block}
+.tl .dots i.w{background:#8A7350}
+.tl .d.now b{background:var(--accent);color:#fff;border-radius:99px;padding:0 5px}
+.tl .d b{font-weight:600;color:var(--text);font-size:11px}
+.pboard{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px}
+.pcol{background:var(--soft);border-radius:var(--rad);padding:12px;min-height:200px;transition:outline .1s}
+.pcol.over{outline:2px dashed var(--accent);outline-offset:2px}
+.pcol h3{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text);font-weight:700}
+.pcol h3 span{background:var(--card);border-radius:99px;padding:1px 8px;font-size:11px;letter-spacing:0}
+.bc{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--rad) / 2 + 4px);padding:12px;margin-bottom:10px;cursor:grab;display:flex;flex-direction:column;gap:7px}
+.bc.drag{opacity:.4}
+.bc .top{display:flex;gap:10px;align-items:center}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:calc(var(--hw) + 200);font-size:15px;color:#fff;flex:none}
+.bc b{display:block;font-weight:600;color:var(--ink);font-size:14px;line-height:1.2}
+.bc .who{font-size:12px;color:var(--muted)}
+.bc .nt{font-size:12.5px;color:var(--text);line-height:1.4}
+.bc .ft{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:2px 7px;border-radius:99px;border:1px solid var(--line)}
+.tag.w{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* claude suggestions */
+.sugg{margin-top:26px;background:var(--soft);border-color:var(--soft)}
+.sugg .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.sugg .spark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-size:15px;margin-right:10px;vertical-align:middle}
+.sugg ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.sugg li{background:var(--card);border-radius:calc(var(--rad) / 2 + 4px);padding:14px 16px;border:1px solid var(--line)}
+.sugg li .n{font-family:var(--serif);font-weight:var(--hw);font-size:28px;line-height:1;color:var(--accent)}
+.sugg li b{display:block;font-weight:600;color:var(--ink);margin:6px 0 4px;font-size:14.5px;line-height:1.3}
+.sugg li span{font-size:13px;color:var(--muted);line-height:1.45}
+/* feed preview */
+.phone{width:330px;max-width:100%;margin:0 auto;border:10px solid #EDEAE4;border-radius:44px;background:#fff;color:#111;padding:14px 0 0;box-shadow:0 30px 60px -30px rgba(0,0,0,.35);overflow:hidden}
+.phone .bar{display:flex;justify-content:space-between;align-items:center;padding:0 18px 8px;font:600 13px/1 -apple-system,system-ui,sans-serif}
+.phone .isl{width:90px;height:24px;background:#111;border-radius:20px}
+.phone .hd{padding:6px 16px 0;font:700 16px/1.2 -apple-system,system-ui,sans-serif}
+.phone .pr{display:flex;align-items:center;gap:18px;padding:12px 16px}
+.phone .pa{width:72px;height:72px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:var(--serif);font-size:26px;color:#fff;background:#3A2E27;overflow:hidden}
+.phone .pa img{width:100%;height:100%;object-fit:cover}
+.phone .st{display:flex;flex:1;justify-content:space-around;text-align:center;font:400 12px/1.25 -apple-system,system-ui,sans-serif}
+.phone .st b{display:block;font-size:15px}
+.phone .bio{padding:0 16px 10px;font:400 12.5px/1.4 -apple-system,system-ui,sans-serif;white-space:pre-line}
+.phone .bio b{display:block;font-weight:600}
+.phone .btns{display:flex;gap:6px;padding:0 16px 12px}.phone .btns span{flex:1;text-align:center;background:#EFEFEF;border-radius:8px;padding:6px;font:600 12px -apple-system,system-ui,sans-serif}
+.phone .tabsi{display:flex;border-top:1px solid #eee}.phone .tabsi span{flex:1;text-align:center;padding:8px;border-bottom:1px solid #111;font-size:14px}.phone .tabsi span+span{border-bottom-color:transparent;color:#999}
+.phone .fg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;max-height:430px;overflow-y:auto}
+.phone .fg i{aspect-ratio:4/5;display:block;background-size:cover;background-position:center;position:relative}
+.phone .fg i.pl::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px #fff;background:rgba(255,255,255,.12)}
+.rweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.rweek .c{background:var(--soft);border-radius:calc(var(--rad) / 2 + 4px);padding:10px 8px;min-height:130px;display:flex;flex-direction:column;gap:6px}
+.rweek .c.now{outline:2px solid var(--accent)}
+.rweek .c>span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.rweek .c b{display:block;background:var(--accent);color:#fff;font-size:11.5px;font-weight:600;line-height:1.25;padding:6px 7px;border-radius:6px;cursor:pointer}
+@media(max-width:640px){.rweek{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px}
+.doc{border:1px solid var(--line);border-radius:calc(var(--rad) / 2 + 4px);padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--page)}
+.doc .ic{width:40px;height:50px;border-radius:4px;background:var(--accent);color:#fff;display:grid;place-items:end center;padding-bottom:6px;font-size:9px;font-weight:700;letter-spacing:.08em;flex:none;position:relative}
+.doc .ic::before{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 12px 12px 0;border-color:transparent var(--page) #8A7350 transparent}
+.doc b{display:block;font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.25;word-break:break-word}
+.doc small{display:block;color:var(--muted);font-size:12px;margin:3px 0 6px}
+.pdfv{width:100%;height:520px;border:1px solid var(--line);border-radius:calc(var(--rad) / 2 + 4px);margin-top:14px;background:var(--soft)}
+.mail{border:1px solid var(--line);border-radius:calc(var(--rad) / 2 + 4px);background:var(--page);padding:16px;white-space:pre-wrap;font-size:14px;line-height:1.55;color:var(--text)}
+.mail .subj{font-weight:600;color:var(--ink);margin-bottom:10px;display:block}
+.eitems{width:100%}.eitems td{padding:6px 4px;border-bottom:1px solid var(--line)}.eitems input{padding:6px 4px!important;font-size:14px!important}
+.etot{display:grid;grid-template-columns:1fr auto;gap:6px 20px;max-width:340px;margin-left:auto;margin-top:14px;font-size:14px}.etot b{text-align:right;font-variant-numeric:tabular-nums}
+.etot .g{font-family:var(--serif);font-weight:var(--hw);font-size:30px;color:var(--ink);border-top:1px solid var(--ink);padding-top:8px}
+.mic{position:fixed;right:22px;bottom:22px;z-index:55;display:flex;align-items:center;gap:9px;background:var(--accent);color:#fff;border:0;border-radius:99px;padding:12px 18px 12px 14px;font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
+.mic.on{background:#8A7350;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(175,149,111,.18)}}
+.fmic{border:1px solid var(--line);background:var(--card);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:none}
+@media(max-width:560px){.mic span{display:none}.mic{padding:14px}}
+.yap{background:var(--soft);border-color:var(--soft)}
+.yrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:stretch}
+@media(max-width:600px){.yrow{grid-template-columns:minmax(0,1fr)}}
+.yap textarea{min-height:120px;background:var(--card)!important;border:1px solid var(--line)!important;border-radius:calc(var(--rad) / 2 + 4px)!important;padding:12px!important}
+.hold{width:118px;min-height:120px;border:0;border-radius:calc(var(--rad) / 2 + 10px);background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:600 10.5px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold.on{background:#8A7350;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(175,149,111,.2)}}
+.why{margin-top:14px;background:var(--soft);border-radius:calc(var(--rad) / 2 + 4px);padding:14px 16px}
+.why h3{margin:0 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.why p{margin:0;font-size:14px;line-height:1.55;white-space:pre-line}
+.clinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.clinks a{font-size:12px;font-weight:600;color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:5px 11px;background:var(--page)}.clinks a:hover{border-color:var(--accent)}
+.teach li{grid-template-columns:28px minmax(0,1fr)!important}.teach .n{font-family:var(--serif);font-weight:var(--hw);font-size:20px;color:var(--accent);line-height:1}
+.from{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+/* goals */
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.kanban{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.kanban{grid-template-columns:minmax(0,1fr)}}
+.col h3{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+.gcard{margin-bottom:12px;padding:16px}
+.gcard b{font-family:var(--serif);font-weight:var(--hw);font-size:21px;display:block;line-height:1.1;color:var(--ink);letter-spacing:var(--hls)}
+.gcard p{margin:6px 0;font-size:13px;color:var(--muted)}
+.gcard .stp{font-size:13px;margin:5px 0;display:flex;gap:8px;align-items:center}.gcard .stp input{width:16px;height:16px;accent-color:var(--ink)}
+.gprog{height:4px;background:var(--soft);border-radius:3px;margin:10px 0}.gprog i{display:block;height:100%;background:var(--accent);border-radius:3px}
+/* social */
+.ig{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:560px}
+.ig .cell{aspect-ratio:4/5;position:relative;overflow:hidden;cursor:grab;border:0;padding:0}
+.ig .cell img{width:100%;height:100%;object-fit:cover;display:block}
+.ig .cell .cap{position:absolute;left:8px;bottom:8px;font-family:var(--serif);font-weight:var(--hw);font-size:22px;color:rgba(255,255,255,.95);text-align:left;line-height:1}
+.ig .cell .st{position:absolute;top:7px;left:7px;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;background:#fff;color:#000;padding:2px 7px;border-radius:99px}
+.ig .cell .pd{position:absolute;right:7px;bottom:7px;font-size:10px;font-weight:700;background:#fff;color:#000;padding:1px 6px;border-radius:99px}
+.ig .cell[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:-3px}
+.ig .add{display:grid;place-items:center;color:var(--accent);font-size:26px;cursor:pointer;border:1px dashed var(--accent);background:transparent}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--page);padding:11px 20px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{border-top:1px solid var(--line)}
+.barin{max-width:1180px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:var(--rad);padding:24px;max-width:560px;width:calc(100% - 32px);background:var(--card);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h2{font-family:var(--serif);font-weight:var(--hw);font-size:28px;margin:0 0 14px;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brandbar">
+    <div class="logo"><span id="brand"></span>
+      <span class="logo-ed"><button class="lnk" id="lg-name">Rename</button><label class="lnk" id="lg-up" style="cursor:pointer">Upload logo<input type="file" id="lg-file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden></label><button class="lnk" id="lg-rm" hidden>Remove logo</button></span></div>
+    <div class="tools"><span class="sw" id="based" style="cursor:default"></span>
+      <button class="sw" id="edit" aria-pressed="false" title="Move widgets and change the logo"><i></i>Edit layout</button>
+      <button class="wheel" id="wheel" aria-label="Change the style" title="Change the style"></button>
+    </div>
+  </div>
+  <div class="pop" id="pop" hidden>
+    <h3>Style</h3>
+    <button class="thm" data-theme="studio"><span class="aa" style="font-family:'IvyPresto Display',serif;font-weight:100">Aa</span><span><b>Studio</b><small>Thin editorial serif, black and white</small><span class="sws"><i style="background:#000"></i><i style="background:#fff"></i><i style="background:#AF956F"></i><i style="background:#D4DE4A"></i></span></span></button>
+    <button class="thm" data-theme="clay"><span class="aa" style="font-family:Archivo,sans-serif;font-weight:900;font-stretch:125%">Aa</span><span><b>Clay</b><small>Wide bold sans, sand and terracotta</small><span class="sws"><i style="background:#2B2622"></i><i style="background:#F2EEE7"></i><i style="background:#C0623B"></i><i style="background:#F0C987"></i></span></span></button>
+  </div>
+  <nav class="tabs" aria-label="Sections"><a href="#today">Today<sup>01</sup></a><a href="#calendar" class="it">Calendar<sup>02</sup></a><a href="#projects">Projects<sup>03</sup></a><a href="#pitches" class="it">Pitches<sup>04</sup></a><a href="#money">Finances<sup>05</sup></a><a href="#goals" class="it">Goals<sup>06</sup></a><a href="#social">Social<sup>07</sup></a><a href="#est" class="it">Estimates<sup>08</sup></a><a href="#kit">Toolkit<sup>09</sup></a><a href="#rules" class="it">Rules<sup>10</sup></a><a href="#setup">Setup<sup>11</sup></a></nav>
+  <div class="hero">
+    <p class="num" id="vnum">01 — Today</p>
+    <h1 id="hello">Hello.</h1>
+    <p class="date" id="tdate"></p>
+    <p class="intro" id="intro"></p>
+  </div>
+
+</div></header>
+
+<main class="wrap">
+<!-- TODAY -->
+<section class="view" id="v-today">
+  <div class="hidden-strip" id="hstrip"></div>
+  <div class="grid">
+    <div class="wcol" id="col-main">
+      <div class="panel w" data-w="todos"><div class="wbar"><span>⋮⋮ Drag to move</span><button data-hide="todos">Hide</button></div>
+        <h2>To do <em>today</em></h2><p class="sub" id="tdsub"></p>
+        <ul class="chk" id="todos"></ul>
+        <form class="row" id="ftodo" style="margin-top:14px"><input type="text" id="todo-in" placeholder="Add something for today" aria-label="New to-do" style="flex:1 1 220px"><select id="todo-when" aria-label="When" style="flex:0 0 130px"><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select><button class="btn">Add</button></form>
+      </div>
+      <div class="panel w" data-w="week"><div class="wbar"><span>⋮⋮ Drag to move</span><button data-hide="week">Hide</button></div>
+        <h2>The week <em>at a glance</em></h2><p class="sub" id="wksub">Hours booked each day</p>
+        <div id="wkchart"></div>
+      </div>
+      <div class="panel w" data-w="follow"><div class="wbar"><span>⋮⋮ Drag to move</span><button data-hide="follow">Hide</button></div>
+        <h2>Follow-ups <em>due</em></h2><p class="sub">From your pitch tracker</p>
+        <ul class="chk wide" id="tfollow"></ul>
+      </div>
+      <div class="panel w" data-w="proj"><div class="wbar"><span>⋮⋮ Drag to move</span><button data-hide="proj">Hide</button></div>
+        <h2>Coming <em>up</em></h2><p class="sub">Shoots and deliveries in the next three weeks</p>
+        <ul class="chk wide" id="tproj"></ul>
+      </div>
+      <div class="panel w" data-w="pipe"><div class="wbar"><span>⋮⋮ Drag to move</span><button data-hide="pipe">Hide</button></div>
+        <h2>Pitch <em>pipeline</em></h2><p class="sub" id="pipesub"></p>
+        <div id="pipe"></div>
+      </div>
+    </div>
+    <aside class="wcol" id="col-side">
+      <div class="panel dark w" data-w="agenda"><div class="wbar"><span>⋮⋮ Drag to move</span><button data-hide="agenda">Hide</button></div>
+        <p class="lbl">Today</p><p class="big" id="tcount">0</p><p class="cap" id="tcap">things on your calendar</p>
+        <ul class="agenda" id="tagenda"></ul><p class="cap" id="gnote" style="margin:12px 0 0"></p>
+      </div>
+      <div class="panel dark w" data-w="money"><div class="wbar"><span>⋮⋮ Drag to move</span><button data-hide="money">Hide</button></div>
+        <p class="lbl">This month</p><p class="big" id="mnet">$0</p><p class="cap">earned after business expenses</p>
+        <div class="rrow"><span class="k">Income</span><span class="v" id="minc">$0</span></div>
+        <div class="rrow"><span class="k">Business expenses</span><span class="v" id="mexp">$0</span></div>
+        <div class="rrow"><span class="k">To collect</span><span class="v" id="mopen">$0</span></div>
+        <div class="rrow"><span class="k">Set aside for taxes</span><span class="v c" id="mtax">$0</span></div>
+      </div>
+      <div class="panel w" data-w="coll"><div class="wbar"><span>⋮⋮ Drag to move</span><button data-hide="coll">Hide</button></div>
+        <h2>Warm <em>Collective</em></h2><p class="sub" id="colsub">Your next calls and shortcuts</p>
+        <ul class="chk wide" id="colev"></ul><div class="clinks" id="colinks"></div>
+      </div>
+      <div class="panel w" data-w="income"><div class="wbar"><span>⋮⋮ Drag to move</span><button data-hide="income">Hide</button></div>
+        <h2>Six <em>months</em></h2><p class="sub">Income and expenses</p>
+        <div id="incchart"></div>
+        <div class="legend"><span><i style="background:var(--ink)"></i>Income</span><span><i style="background:var(--accent)"></i>Expenses</span></div>
+      </div>
+      <div class="panel w" data-w="goals"><div class="wbar"><span>⋮⋮ Drag to move</span><button data-hide="goals">Hide</button></div>
+        <h2>Goals in <em>motion</em></h2><p class="sub">Steps done on what you're building</p>
+        <div class="rings" id="rings"></div>
+      </div>
+    </aside>
+  </div>
+  <div class="panel sugg" data-sugg="today"></div>
+</section>
+
+<!-- CALENDAR -->
+<section class="view" id="v-calendar" hidden>
+  <div class="calbar">
+    <div class="row"><button class="arrow" data-cm="-1" aria-label="Previous month">‹</button><button class="arrow" data-cm="1" aria-label="Next month">›</button><button class="btn sec sm" data-cm="0">Today</button><h2 id="ctitle" style="margin-left:8px"></h2></div>
+  </div>
+  <div class="key"><span><i style="background:#D4C6A6"></i>Calendar</span><span><i style="background:#F1F38E"></i>Shoots and deliveries</span><span><i style="background:#E9D7C0"></i>Pitch follow-ups</span><span><i style="background:#EFEDE9;border:1px solid var(--line)"></i>Renewals</span><span><i style="border:1px solid var(--ink)"></i>Your rules</span><span><i style="background:#E9DFCF;border-left:3px solid var(--accent)"></i>Warm Collective calls</span></div>
+  <div class="cal" id="cal"></div>
+  <p class="hint" id="gstat"></p>
+  <div class="panel sugg" data-sugg="calendar"></div>
+</section>
+
+<!-- PROJECTS -->
+<section class="view" id="v-projects" hidden>
+  <div class="calbar"><div><p class="eyebrow">Active projects</p><h2>Where things <em>stand</em></h2></div><div class="row"><div class="ccy" id="pfilter"></div><button class="btn" id="padd">New project</button></div></div>
+  <div class="panel" style="margin-bottom:22px"><div class="two" style="align-items:center"><div><p class="sub" style="margin:0 0 6px">Projects by stage</p><div class="stack" id="pstack"></div><div class="legend" id="plegend"></div></div><div style="text-align:right"><p class="sub" style="margin:0">Booked and not paid yet</p><p class="big" id="pbooked" style="color:var(--ink)">$0</p></div></div></div>
+  <div class="pgrid" id="plist"></div>
+  <div class="panel sugg" data-sugg="projects"></div>
+</section>
+
+<!-- PITCHES -->
+<section class="view" id="v-pitches" hidden>
+  <div class="pkpi" id="pkpi"></div>
+  <div class="grid" style="margin-bottom:22px">
+    <div class="panel"><h2>The <em>funnel</em></h2><p class="sub">How far each brand has come</p><div id="pfunnel"></div></div>
+    <div class="panel"><h2>Next two <em>weeks</em></h2><p class="sub">Follow-ups coming up, day by day</p><div id="ptime"></div></div>
+  </div>
+  <div class="panel" style="margin-bottom:22px"><div class="calbar" style="margin:0 0 6px"><div><span class="from">✦ From Warm Collective</span><h2 style="margin-top:6px">How to <em>pitch</em></h2></div><a class="lnk" href="https://www.warm-collective.community/c/pitching-outreach-b18d46" target="_blank" rel="noopener">Full lessons ↗</a></div><ol class="chk teach" id="tpitch" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:24px"></ol></div>
+  <div class="calbar"><div class="row"><div class="ccy" id="ptype"></div><div class="ccy" id="pview"></div></div>
+    <div class="row"><button class="btn sec sm" id="pcheck">Check my inbox</button><button class="btn" id="pnew">Add a brand</button></div></div>
+  <div class="pboard" id="pboard"></div>
+  <div class="panel" id="plistw" style="padding:10px 18px" hidden>
+    <div class="scroll"><table class="stack-t"><thead><tr><th>Brand</th><th>Contact</th><th>Stage</th><th>Last email</th><th>Next follow-up</th><th>Notes</th><th></th></tr></thead><tbody id="ptable"></tbody></table></div>
+  </div>
+  <p class="hint" id="pstat">Check my inbox looks up your last email with each contact in Gmail. It only reads, it never sends. Drag a card to another column to move it along.</p>
+  <details class="panel" style="margin-top:18px"><summary style="cursor:pointer;font-weight:600">Paste from a spreadsheet</summary>
+    <p class="hint">Copy rows from Google Sheets in this order: Brand, Contact, Email, Next follow-up, Notes. Each line becomes a brand.</p>
+    <textarea id="ppaste" placeholder="Brand	Contact	Email	2027-01-15	Notes" aria-label="Rows to import"></textarea>
+    <div class="row" style="margin-top:10px"><select id="ppastetype" style="max-width:160px" aria-label="Warm or cold"><option value="warm">Warm</option><option value="cold">Cold</option></select><button class="btn sm" id="ppastego">Import rows</button></div>
+  </details>
+  <div class="panel sugg" data-sugg="pitches"></div>
+</section>
+
+<!-- MONEY -->
+<section class="view" id="v-money" hidden>
+  <div class="calbar"><div><p class="eyebrow">Finances</p><h2 id="mtitle">The <em>business</em></h2></div><div class="row"><div class="ccy" id="mmode"></div></div></div>
+  <div id="m-biz">
+    <div class="grid">
+      <div class="wcol">
+        <div class="panel"><h2>Income</h2><p class="sub">Invoices and payments from clients</p>
+          <div class="scroll"><table class="stack-t"><thead><tr><th>Date</th><th>Client</th><th>For</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody id="inc"></tbody></table></div>
+          <form class="two" id="finc" style="margin-top:14px"><input type="date" id="ic-d" aria-label="Date"><input type="text" id="ic-c" placeholder="Client" aria-label="Client"><input type="text" id="ic-f" placeholder="What for" aria-label="What for"><input type="number" id="ic-a" placeholder="Amount" step="0.01" aria-label="Amount"><select id="ic-s" aria-label="Status"><option>Invoiced</option><option>Paid</option></select><button class="btn">Add income</button></form>
+        </div>
+        <div class="panel"><h2>Expenses</h2><p class="sub">Sorted into tax categories, with the receipt</p>
+          <div class="row" style="margin-bottom:10px"><button class="btn sec sm" id="xsort">Sort uncategorized with Claude</button><span class="hint" id="xsortst" style="margin:0"></span></div>
+          <div class="scroll"><table class="stack-t"><thead><tr><th>Date</th><th>Where</th><th class="num">Amount</th><th>Tax category</th><th>Receipt</th><th></th></tr></thead><tbody id="exp"></tbody></table></div>
+          <form class="two" id="fexp" style="margin-top:14px"><input type="date" id="x-d" aria-label="Date"><input type="text" id="x-m" placeholder="Where / what" aria-label="Merchant"><input type="number" id="x-a" placeholder="Amount" step="0.01" aria-label="Amount"><select id="x-c" aria-label="Category"></select><input type="url" id="x-r" placeholder="Receipt link (Dropbox, Drive)" aria-label="Receipt link"><button class="btn">Add expense</button></form>
+          <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;font-size:14px">Paste a card statement (CSV)</summary><p class="hint">Download the CSV from your bank or card, then paste the rows: date, description, amount.</p><textarea id="xpaste" placeholder="2027-01-04,Adobe Creative Cloud,59.99"></textarea><button class="btn sm" id="xpastego" style="margin-top:8px">Import</button></details>
+        </div>
+        <div class="panel"><h2>Subscriptions</h2><p class="sub">What renews, and when</p>
+          <div class="scroll"><table class="stack-t"><thead><tr><th>Tool</th><th class="num">Cost</th><th>Every</th><th>Renews</th><th></th></tr></thead><tbody id="subs"></tbody></table></div>
+          <form class="two" id="fsub" style="margin-top:14px"><input type="text" id="s-n" placeholder="Tool" aria-label="Tool"><input type="number" id="s-a" placeholder="Cost" step="0.01" aria-label="Cost"><select id="s-e" aria-label="Every"><option value="month">Month</option><option value="year">Year</option></select><input type="date" id="s-r" aria-label="Renews"><button class="btn">Add</button></form>
+        </div>
+      </div>
+      <aside class="wcol">
+        <div class="panel dark"><p class="lbl" id="ylabel">This year</p><p class="big" id="ynet">$0</p><p class="cap">profit after business expenses</p>
+          <div class="rrow"><span class="k">Income</span><span class="v" id="yinc">$0</span></div>
+          <div class="rrow"><span class="k">Expenses</span><span class="v" id="yexp">$0</span></div>
+          <div class="rrow"><span class="k">Unpaid invoices</span><span class="v" id="yopen">$0</span></div>
+          <div class="rrow"><span class="k" id="ytaxk">Set aside for taxes</span><span class="v c" id="ytax">$0</span></div>
+          <div class="rrow"><span class="k">Subscriptions a month</span><span class="v" id="ysub">$0</span></div>
+        </div>
+        <div class="panel"><h2>By tax <em>category</em></h2><p class="sub">For your accountant, this year</p><div id="catdonut"></div><div class="bars" id="cats" style="margin-top:12px"></div>
+          <div class="row" style="margin-top:14px"><button class="btn sec sm" id="xcsv">Download CSV</button></div>
+          <p class="hint">Categories follow the US Schedule C lines. Ask your accountant how they want them.</p></div>
+        <div class="panel"><h2>Receipts</h2><p class="sub">One folder for the whole year</p>
+          <div class="field"><label for="rfolder">Receipts folder link</label><input type="url" id="rfolder" placeholder="https://www.dropbox.com/…"></div>
+          <p class="hint" id="rmissing"></p></div>
+      </aside>
+    </div>
+  </div>
+  <div id="m-life" hidden>
+    <div class="grid">
+      <div class="wcol">
+        <div class="panel"><h2>Where the money <em>goes</em></h2><p class="sub" id="lsub"></p><div class="bars" id="lbars"></div></div>
+        <div class="panel"><h2>Spending</h2><p class="sub">Personal, not for taxes</p>
+          <div class="scroll"><table class="stack-t"><thead><tr><th>Date</th><th>What</th><th>Category</th><th class="num">Amount</th><th></th></tr></thead><tbody id="life"></tbody></table></div>
+          <form class="two" id="flife" style="margin-top:14px"><input type="date" id="l-d" aria-label="Date"><input type="text" id="l-w" placeholder="What" aria-label="What"><select id="l-c" aria-label="Category"></select><input type="number" id="l-a" placeholder="Amount" step="0.01" aria-label="Amount"><button class="btn">Add</button></form>
+        </div>
+      </div>
+      <aside class="wcol">
+        <div class="panel dark"><p class="lbl">This month</p><p class="big" id="lleft">$0</p><p class="cap">left in your plan</p>
+          <div class="rrow"><span class="k">Planned</span><span class="v" id="lplan">$0</span></div>
+          <div class="rrow"><span class="k">Spent</span><span class="v" id="lspent">$0</span></div>
+          <div class="rrow"><span class="k">Saved this year</span><span class="v c" id="lsaved">$0</span></div></div>
+        <div class="panel"><h2>Monthly <em>plan</em></h2><p class="sub">What you want to spend in each category</p><div id="lplanf"></div></div>
+      </aside>
+    </div>
+  </div>
+  <div class="panel sugg" data-sugg="money"></div>
+</section>
+
+<!-- GOALS -->
+<section class="view" id="v-goals" hidden>
+  <div class="calbar"><div><p class="eyebrow">Long-term goals</p><h2>Slowly, <em>on purpose</em></h2></div><button class="btn" id="gadd">New goal</button></div>
+  <div class="kanban" id="goals"></div>
+  <div class="panel sugg" data-sugg="goals"></div>
+</section>
+
+<!-- SOCIAL -->
+<section class="view" id="v-social" hidden>
+  <div class="grid">
+    <div><div class="calbar"><div><p class="eyebrow">Social</p><h2>The <em>grid</em></h2></div><span class="hint" id="shint">Drag to reorder. Newest sits top left.</span></div>
+      <div class="ccy" id="smode" style="margin-bottom:16px"></div><div id="s-plan"><div class="ig" id="ig"></div></div><div id="s-prev" hidden></div><input type="file" id="igfile" accept="image/*" multiple hidden></div>
+    <aside class="wcol"><div class="panel" id="igedit"></div><div class="panel"><h2>Up <em>next</em></h2><p class="sub">Planned posts</p><ul class="chk wide" id="ignext"></ul></div></aside>
+  </div>
+  <div class="panel sugg" data-sugg="social"></div>
+</section>
+
+<!-- TOOLKIT -->
+<section class="view" id="v-kit" hidden>
+  <div class="grid">
+    <div class="wcol">
+      <div class="panel"><div class="calbar" style="margin:0 0 6px"><div><h2>Portfolio <em>&amp; documents</em></h2><p class="sub" style="margin:0">Your portfolio PDF, rate card and anything you send to clients</p></div><label class="btn sm" id="dup" style="cursor:pointer">Upload PDF<input type="file" id="dfile" accept="application/pdf,image/*" hidden></label></div>
+        <div class="docs" id="docs"></div>
+        <div class="row" style="margin-top:12px"><input type="url" id="dlink" placeholder="Or paste a link (Dropbox, Drive, website)" style="flex:1 1 260px"><button class="btn sec sm" id="dlinkgo">Add link</button></div>
+        <div id="dprev"></div></div>
+      <div class="panel"><div class="calbar" style="margin:0 0 6px"><div><h2>Pitch <em>drafts</em></h2><p class="sub" style="margin:0">Templates that fill in the brand, the person and your portfolio link</p></div><button class="btn sec sm" id="fnew">New draft</button></div>
+        <div class="ccy" id="ftabs" style="margin:6px 0 14px;flex-wrap:wrap"></div><div id="fed"></div></div>
+    </div>
+    <aside class="wcol"><div class="panel dark"><p class="lbl">Portfolio</p><p class="big" id="kdocs">0</p><p class="cap">documents ready to send</p><div class="rrow"><span class="k">Pitch drafts</span><span class="v" id="kdr">0</span></div><div class="rrow"><span class="k">Estimates waiting</span><span class="v" id="kes">0</span></div><div class="rrow"><span class="k">Contracts</span><span class="v" id="kco">0</span></div><p style="margin:14px 0 0"><a href="#est" class="btn sm" style="text-decoration:none;display:inline-block;background:var(--accent);border-color:var(--accent)">Estimates &amp; contracts</a></p></div></aside>
+  </div>
+  <div class="panel sugg" data-sugg="kit"></div>
+</section>
+
+<!-- ESTIMATES & CONTRACTS -->
+<section class="view" id="v-est" hidden>
+  <div class="grid">
+    <div class="wcol">
+      <div class="panel yap"><h2>Tell me about the <em>project</em></h2><p class="sub">Hold the button and talk, or type. Who it’s for, how many days, how many images, where they’ll be used, travel, team. WARM turns it into an estimate and explains the numbers.</p>
+        <div class="yrow"><button type="button" class="hold" id="yhold" aria-label="Hold to talk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="yholdl">Hold to talk</span></button>
+        <textarea id="ytext" placeholder="e.g. Salt and Pine want a summer swim campaign in Tulum, two shoot days, about 40 final images for their website and Instagram for a year, plus a few reels. I’d bring an assistant and they cover flights."></textarea></div>
+        <div class="row" style="margin-top:12px;justify-content:space-between"><span class="hint" id="ystat" style="margin:0"></span><button class="btn" id="ygo">Build my estimate</button></div></div>
+      <div class="panel"><div class="calbar" style="margin:0 0 10px"><div><h2>Estimate <em>builder</em></h2><p class="sub" style="margin:0">Line items, usage, deposit and total</p></div><div class="row"><select id="esel" style="min-width:220px" aria-label="Estimate"></select><button class="btn" id="enew">New estimate</button></div></div>
+        <div id="ebuild"></div></div>
+    </div>
+    <aside class="wcol"><div class="panel dark"><p class="lbl">Estimates</p><p class="big" id="eopen">0</p><p class="cap" id="eopenc">waiting on a yes</p><div id="esum"></div></div>
+      <div class="panel"><span class="from">✦ From Warm Collective</span><h2 style="margin-top:6px">Pricing, <em>the Warm way</em></h2><p class="sub">From the mentoring calls and the Pricing + Usage course</p><ol class="chk teach" id="tprice"></ol><a class="lnk" href="https://www.warm-collective.community/c/pricing-usage-licensing-8a4ae2" target="_blank" rel="noopener">Pricing + Usage &amp; Licensing ↗</a></div></aside>
+  </div>
+  <div class="panel" style="margin-top:20px"><div class="calbar" style="margin:0 0 10px"><div><h2>Contract <em>generator</em></h2><p class="sub" style="margin:0">Fills in from an estimate or project. Pick the clauses you want.</p></div><div class="row"><select id="csel" style="min-width:220px" aria-label="Contract"></select><button class="btn" id="cnew">New contract</button></div></div>
+    <div id="cbuild"></div>
+    <p class="hint">This is a starting template, not legal advice. Have a lawyer in your state or country look over your contract once, then reuse it.</p></div>
+  <div class="panel sugg" data-sugg="est"></div>
+</section>
+
+<!-- RULES -->
+<section class="view" id="v-rules" hidden>
+  <div class="calbar"><div><p class="eyebrow">How you run things</p><h2>Your <em>rules</em></h2></div><button class="btn" id="radd">New rule</button></div>
+  <div class="grid">
+    <div class="wcol"><div class="panel"><h2>Every <em>week</em></h2><p class="sub">Repeating days that show on your calendar</p><div class="rweek" id="rweek"></div></div>
+      <div class="panel"><h2>All <em>rules</em></h2><p class="sub">Tap a rule to change it</p><ul class="chk wide" id="rlist"></ul></div></div>
+    <aside class="wcol"><div class="panel dark"><p class="lbl">Today</p><p class="big" id="rtoday" style="font-size:38px"></p><p class="cap" id="rtodayw"></p></div>
+      <div class="panel"><h2>Ideas</h2><p class="sub">Rules other photographers swear by. Tap to add.</p><div id="ridea" class="row"></div></div></aside>
+  </div>
+  <div class="panel sugg" data-sugg="rules"></div>
+</section>
+
+<!-- SETUP -->
+<section class="view" id="v-setup" hidden>
+  <div class="grid">
+    <div class="wcol">
+      <div class="panel"><h2>The setup <em>list</em></h2><p class="sub">What to connect, what to skip, and what else is out there. Tick as you go.</p><ul class="chk" id="setup"></ul></div>
+    </div>
+    <aside class="wcol">
+      <div class="panel dark"><p class="lbl">Set up</p><p class="big" id="sdone">0 / 0</p><p class="cap">steps done</p>
+        <div class="rrow"><span class="k">Google Calendar</span><span class="v" id="s-gc">Off</span></div>
+        <div class="rrow"><span class="k">Gmail</span><span class="v" id="s-gm">Off</span></div>
+        <div class="rrow"><span class="k">Saving</span><span class="v" id="s-db">…</span></div></div>
+      <div class="panel"><h2>Your <em>calendar</em></h2><p class="sub">Off by default, so nobody's real events show up here.</p>
+        <button class="sw" id="usecal" aria-pressed="false"><i></i>Show my Google Calendar</button>
+        <p class="hint">Only turn this on in your own copy. Events are read live and never saved in the dashboard.</p></div>
+      <div class="panel"><h2>Settings</h2><p class="sub">Name, studio and taxes</p>
+        <form id="fset"><div class="field"><label for="set-name">First name</label><input type="text" id="set-name"></div><div class="field"><label for="set-studio">Studio name</label><input type="text" id="set-studio"></div><div class="field"><label for="set-tax">Tax set-aside (% of profit)</label><input type="number" id="set-tax" min="0" max="60"></div>
+        <div class="field"><label for="set-tier">Warm Collective membership</label><select id="set-tier"><option>Collective</option><option>RISE</option><option>RISE Beyond</option></select></div>
+        <div class="field"><label for="set-city">Based in</label><input type="text" id="set-city" placeholder="e.g. Los Angeles"></div>
+        <div class="field"><label for="set-tz">Time zone</label><select id="set-tz"></select></div>
+        <div class="two"><div class="field"><label for="set-lang">Language</label><select id="set-lang"><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></div><div class="field"><label for="set-cur">Currency</label><select id="set-cur"><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>NZD</option><option>CHF</option><option>MXN</option><option>JPY</option></select></div></div><div class="row"><button class="btn sm">Save</button><button type="button" class="lnk" id="clrs">Clear the sample content</button></div></form></div>
+      <div class="panel"><h2>WARM <em>Studio</em></h2><p class="sub">Version 1.0.0 · Say "update now" to Claude to get the newest version. Your data stays.</p></div>
+      <div class="panel"><h2>Taxes, <em>in short</em></h2><p class="sub">US freelancers. Not tax advice: check with your accountant.</p>
+        <ul class="chk wide" id="taxd"></ul></div>
+    </aside>
+  </div>
+  <div class="panel sugg" data-sugg="setup"></div>
+</section>
+</main>
+
+<footer><div class="barin"><span id="fname">Studio</span></div></footer>
+<dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const p2=n=>String(n).padStart(2,'0');
+const fmtD=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+let LOC={tz:'',lang:'en',cur:'USD'};
+const LANGS={en:'en-US',fr:'fr-FR',es:'es-ES'};
+const nowTZ=()=>{const n=new Date();if(!LOC.tz)return n;try{return new Date(n.toLocaleString('en-US',{timeZone:LOC.tz}))}catch(e){return n}};
+const today=()=>fmtD(nowTZ());
+const lc=()=>LANGS[LOC.lang]||'en-US';
+const toDate=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const addDays=(s,n)=>{const d=toDate(s);d.setDate(d.getDate()+n);return fmtD(d)};
+const diff=(a,b)=>Math.round((toDate(b)-toDate(a))/864e5);
+const mon0=s=>{const d=toDate(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return fmtD(d)};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const nice=s=>{if(!s)return'';return toDate(s).toLocaleDateString(lc(),{month:'short',day:'numeric'})};
+const monName=(i,y)=>new Date(y||2026,i,1).toLocaleDateString(lc(),{month:'long'});
+const monShort=i=>new Date(2026,i,1).toLocaleDateString(lc(),{month:'short'});
+const wdShort=()=>[...Array(7)].map((_,i)=>new Date(2026,10,30+i).toLocaleDateString(lc(),{weekday:'short'}));
+const money=n=>{try{return new Intl.NumberFormat(lc(),{style:'currency',currency:LOC.cur,maximumFractionDigits:0,minimumFractionDigits:0}).format(Math.round(+n||0))}catch(e){return '$'+Math.round(+n||0)}};
+const money2=n=>{try{return new Intl.NumberFormat(lc(),{style:'currency',currency:LOC.cur}).format(+n||0)}catch(e){return '$'+(+n||0).toFixed(2)}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmtT=d=>{let h=d.getHours();const m=d.getMinutes(),ap=h<12?'am':'pm';h=h%12||12;return h+(m?':'+p2(m):'')+ap};
+const inDays=n=>n===0?'Today':n===1?'Tomorrow':n<0?Math.abs(n)+(n===-1?' day late':' days late'):'In '+n+' days';
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- categories ---------- */
+const TAX=['Advertising & marketing','Car & travel to shoots','Commissions & fees','Contract labor','Equipment & gear','Insurance','Legal & professional','Office expense','Studio or gear rental','Repairs & maintenance','Supplies (film, props)','Software & subscriptions','Education & workshops','Taxes & licenses','Travel (overnight)','Meals (50%)','Utilities & phone','Other'];
+const KW=[[/adobe|lightroom|capture one|squarespace|showit|pixieset|dropbox|google|notion|canva|later|planoly|claude|honeybook|dubsado/i,'Software & subscriptions'],[/canon|nikon|sony|fuji|b&h|adorama|camera|profoto|godox|sd card|hard drive/i,'Equipment & gear'],[/film|kodak|ilford|lab|develop|props/i,'Supplies (film, props)'],[/uber|lyft|gas|shell|chevron|parking|toll/i,'Car & travel to shoots'],[/airbnb|hotel|airline|flight/i,'Travel (overnight)'],[/restaurant|cafe|coffee|lunch|dinner/i,'Meals (50%)'],[/stripe|paypal|fee/i,'Commissions & fees'],[/insurance/i,'Insurance'],[/verizon|at&t|t-mobile|internet|phone/i,'Utilities & phone'],[/course|workshop|class|conference/i,'Education & workshops'],[/peerspace|studio|lensrentals|rental/i,'Studio or gear rental'],[/assistant|retouch|stylist/i,'Contract labor'],[/accountant|cpa|lawyer/i,'Legal & professional']];
+const guess=m=>{for(const[r,c]of KW)if(r.test(m))return c;return''};
+const LIFE=['Rent / home','Groceries','Eating out','Transport','Health & wellness','Fun','Shopping','Travel','Savings','Other'];
+const STAGES=['Inquiry','Booked','Pre-production','Shoot','Editing','Delivered','Paid'];
+const PSTAGE=['To pitch','Pitched','Talking','Booked','Not now'];
+const GCOL=[['someday','Someday'],['next','Next up'],['doing','Working on it'],['done','Done']];
+const LISTS=['todos','projects','pitches','income','expenses','subs','life','goals','posts','setup','rules','docs','drafts','estimates','contracts'];
+const WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+/* ---------- sample content: a made-up photographer ---------- */
+const T0=today(),M0=mon0(T0),D=n=>addDays(T0,n),W=n=>addDays(M0,n),MB=(m,d)=>{const x=new Date();x.setDate(1);x.setMonth(x.getMonth()-m);x.setDate(d);return fmtD(x)};
+const SAMPLE={
+ settings:{name:'Maya',studio:'Maya Laurent Studio',city:'Los Angeles'},
+ todos:[{id:'st1',text:'Send the moodboard to Maison Clair',date:T0},{id:'st2',text:'Back up Tuesday\u2019s shoot to two drives',date:T0,done:true},{id:'st3',text:'Cull the Ridgeway lookbook, pick 60 selects',date:T0},{id:'st4',text:'Reply to Salt & Pine about summer dates',date:T0},{id:'st5',text:'Invoice Tidewater Coffee deposit',date:D(1)}],
+ events:[{d:W(0),s:600,e:660,t:'Call with Ana · Ridgeway'},{d:W(0),s:840,e:960,t:'Editing block'},{d:W(1),s:540,e:600,t:'Studio walkthrough',loc:'Silver Lake'},{d:W(1),s:780,e:840,t:'Lunch with Jules'},{d:W(2),s:420,e:900,t:'Shoot · Ridgeway lookbook',loc:'Malibu'},{d:W(3),s:600,e:690,t:'Pitch call · Northfold Skis'},{d:W(3),s:900,e:1020,t:'Retouch selects'},{d:W(4),s:570,e:630,t:'Coffee with Rita'},{d:W(4),s:720,e:780,t:'Gallery review · Maison Clair'},{d:W(4),s:900,e:1050,t:'Edit Ridgeway gallery'},{d:W(5),s:600,e:780,t:'Film walk, Venice'},{d:W(6),s:660,e:720,t:'Plan next week'}],
+ projects:[
+  {id:'sp1',client:'Ridgeway Outfitters',name:'Winter lookbook',stage:'Editing',shoot:W(2),due:D(6),fee:3200,where:'Selects done, editing the first 40 images.',at:D(-1),next:'Send the first gallery for review'},
+  {id:'sp2',client:'Maison Clair',name:'Spring campaign',stage:'Pre-production',shoot:D(12),due:D(34),fee:5400,where:'Location confirmed, waiting on the talent list.',at:D(-2),next:'Send the call sheet'},
+  {id:'sp3',client:'Tidewater Coffee',name:'Menu and cafe photos',stage:'Booked',shoot:D(19),due:D(26),fee:900,where:'Deposit paid, shot list started.',at:D(-3),next:'Finish the shot list'},
+  {id:'sp4',client:'Salt & Pine Swim',name:'Summer drop',stage:'Inquiry',shoot:D(48),fee:6800,where:'Asked for a quote with travel to Tulum.',at:D(-1),next:'Send the quote'},
+  {id:'sp5',client:'Northfold Skis',name:'Team portraits',stage:'Delivered',shoot:D(-20),due:D(-4),fee:1800,where:'Gallery sent, waiting on feedback.',at:D(-4),next:'Invoice the balance'},
+  {id:'sp6',client:'Alder Bags',name:'Holiday stills',stage:'Paid',shoot:D(-45),due:D(-30),fee:1200,where:'All done.',at:D(-25)}],
+ pitches:[
+  {id:'sq1',type:'warm',brand:'Ridgeway Outfitters',contact:'Ana Ruiz, marketing',email:'ana@example.com',stage:'Talking',next:T0,notes:'Loved the lookbook. Ask about summer.',last:D(-6),lastWho:'From them',lastSubj:'Re: Summer plans'},
+  {id:'sq2',type:'warm',brand:'Northfold Skis',contact:'Jules Martin',email:'jules@example.com',stage:'Pitched',next:D(2),notes:'Met at the trade show. Send the snow series.',last:D(-9),lastWho:'From you',lastSubj:'Winter work'},
+  {id:'sq3',type:'warm',brand:'Salt & Pine Swim',contact:'Mia Chen',email:'mia@example.com',stage:'Talking',next:D(4),notes:'Quote for Tulum in progress.',last:D(-1),lastWho:'From them',lastSubj:'Summer drop'},
+  {id:'sq4',type:'warm',brand:'Maison Clair',contact:'Léa Dubois',email:'lea@example.com',stage:'Booked',next:D(30),notes:'Spring campaign booked.',last:D(-2),lastWho:'From you',lastSubj:'Call sheet'},
+  {id:'sq5',type:'warm',brand:'Hearth Ceramics',contact:'Sam Okafor',email:'sam@example.com',stage:'To pitch',next:D(-1),notes:'Friend of Rita. Small budget, great brand.'},
+  {id:'sq6',type:'warm',brand:'Cove Hotel',contact:'Nina Patel',email:'nina@example.com',stage:'Pitched',next:D(9),notes:'Interiors for the new wing.',last:D(-14),lastWho:'From you',lastSubj:'Portfolio'},
+  {id:'sq7',type:'cold',brand:'Field Day Denim',contact:'',email:'',stage:'To pitch',next:D(14),notes:'Find the brand marketing lead.'},
+  {id:'sq8',type:'cold',brand:'Olive & Oak',contact:'Press team',email:'press@example.com',stage:'Pitched',next:D(11),notes:'Sent the food series.',last:D(-10),lastWho:'From you',lastSubj:'Hello from Maya'},
+  {id:'sq9',type:'cold',brand:'Sunday Swim Club',contact:'',email:'',stage:'Not now',next:'',notes:'Try again in spring.'}],
+ income:[{id:'si1',date:MB(5,8),client:'Hearth Ceramics',what:'Product stills',amt:1400,status:'Paid'},{id:'si2',date:MB(4,12),client:'Cove Hotel',what:'Lobby refresh',amt:2600,status:'Paid'},{id:'si3',date:MB(3,3),client:'Olive & Oak',what:'Menu shoot',amt:950,status:'Paid'},{id:'si4',date:MB(3,21),client:'Field notes zine',what:'Editorial',amt:600,status:'Paid'},{id:'si5',date:MB(2,9),client:'Northfold Skis',what:'Lookbook',amt:3100,status:'Paid'},{id:'si6',date:MB(1,14),client:'Alder Bags',what:'Holiday stills',amt:1200,status:'Paid'},{id:'si7',date:MB(0,2),client:'Ridgeway Outfitters',what:'Lookbook deposit',amt:1600,status:'Paid'},{id:'si8',date:MB(0,Math.max(1,new Date().getDate()-3)),client:'Tidewater Coffee',what:'Deposit',amt:450,status:'Paid'},{id:'si9',date:MB(0,Math.max(1,new Date().getDate()-1)),client:'Maison Clair',what:'Campaign 50%',amt:2700,status:'Invoiced'}],
+ expenses:[{id:'sx1',date:MB(4,5),merchant:'Lens repair',amt:210,cat:'Repairs & maintenance',receipt:'https://www.dropbox.com/'},{id:'sx2',date:MB(3,10),merchant:'Assistant day rate',amt:300,cat:'Contract labor',receipt:'https://www.dropbox.com/'},{id:'sx3',date:MB(2,18),merchant:'Peerspace studio',amt:240,cat:'Studio or gear rental',receipt:'https://www.dropbox.com/'},{id:'sx4',date:MB(1,6),merchant:'Film lab, 4 rolls developed',amt:72,cat:'Supplies (film, props)',receipt:''},{id:'sx5',date:MB(0,1),merchant:'Adobe Creative Cloud',amt:59.99,cat:'Software & subscriptions',receipt:'https://www.dropbox.com/'},{id:'sx6',date:MB(0,Math.max(1,new Date().getDate()-4)),merchant:'Lensrentals 70-200mm',amt:118,cat:'',receipt:''},{id:'sx7',date:MB(0,Math.max(1,new Date().getDate()-2)),merchant:'Gas to Malibu shoot',amt:64.2,cat:'Car & travel to shoots',receipt:''}],
+ subs:[{id:'ss1',name:'Adobe Creative Cloud',amt:59.99,every:'month',renews:D(12)},{id:'ss2',name:'Website (Showit)',amt:29,every:'month',renews:D(5)},{id:'ss3',name:'Pixieset galleries',amt:300,every:'year',renews:D(120)},{id:'ss4',name:'Dropbox',amt:11.99,every:'month',renews:D(20)},{id:'ss5',name:'Planoly',amt:15,every:'month',renews:D(27)},{id:'ss6',name:'Gear insurance',amt:420,every:'year',renews:D(64)}],
+ life:[{id:'sl1',date:D(-1),what:'Groceries',cat:'Groceries',amt:86},{id:'sl2',date:D(-2),what:'Dinner with friends',cat:'Eating out',amt:44},{id:'sl3',date:D(-3),what:'Pilates class pack',cat:'Health & wellness',amt:120},{id:'sl4',date:D(-4),what:'Metro card',cat:'Transport',amt:30},{id:'sl5',date:D(-5),what:'Monthly savings',cat:'Savings',amt:500},{id:'sl6',date:D(-6),what:'Rent',cat:'Rent / home',amt:1850}],
+ plan:{'Rent / home':1850,'Groceries':450,'Eating out':250,'Transport':120,'Health & wellness':150,'Fun':150,'Shopping':150,'Savings':500},
+ goals:[{id:'sg1',title:'Shoot a campaign for an outdoor brand',why:'The work I want to be hired for.',col:'next',steps:[{t:'Make a 12-image outdoor series',d:false},{t:'List 10 dream brands',d:true}]},{id:'sg2',title:'A photo book of my winter work',why:'Something to hold.',col:'someday',steps:[{t:'Pick 40 images',d:false}]},{id:'sg3',title:'Raise my day rate',why:'Price for the work I do now.',col:'doing',steps:[{t:'Look at what I charged this year',d:true},{t:'New rate card',d:true},{t:'Tell warm clients in January',d:false}]},{id:'sg4',title:'A print sale for my audience',col:'someday',steps:[{t:'Pick 6 prints',d:false},{t:'Find a print lab',d:false}]},{id:'sg5',title:'Website refresh',col:'done',steps:[{t:'New portfolio pages',d:true},{t:'About page',d:true}]}],
+ rules:[{id:'sr1',kind:'weekly',days:[5],title:'Finance Friday',what:'Log expenses, add receipts, send invoices, check what\u2019s unpaid.',cal:true,area:'Finances'},{id:'sr2',kind:'weekly',days:[2],title:'Pitch Tuesday',what:'Send 3 pitches and every follow-up that\u2019s due.',cal:true,area:'Pitches'},{id:'sr3',kind:'weekly',days:[1,4],title:'Edit mornings',what:'No calls before noon, editing only.',cal:true,area:'Projects'},{id:'sr4',kind:'monthly',dom:1,title:'Move tax money',what:'Put the tax set-aside into savings.',cal:true,area:'Finances'},{id:'sr5',kind:'note',title:'Reply to new inquiries within 24 hours',what:'Even if it\u2019s only to say I\u2019ll send a quote by Friday.',area:'Pitches'},{id:'sr6',kind:'note',title:'No shoots on Sundays',what:'Sunday is for rest and planning.',area:'Calendar'}],
+ docs:[{id:'sd1',name:'Maya Laurent — Portfolio 2026.pdf',kind:'Portfolio',at:D(-20)},{id:'sd2',name:'Rates and usage guide.pdf',kind:'Rate card',at:D(-40)}],
+ drafts:[{id:'sf1',title:'Warm follow-up',subject:'A few new frames for {brand}',body:'Hi {name},\n\nI hope you\u2019re well! I\u2019ve just wrapped a winter lookbook and thought of {brand} right away. A few favourite frames are in my updated portfolio: {portfolio}\n\nWould you be open to a quick call in the next couple of weeks to talk about your next season?\n\nWarmly,\n{me}'},{id:'sf2',title:'Cold introduction',subject:'Photography for {brand}',body:'Hi {name},\n\nI\u2019m {me}, a photographer based in {city}. I shoot campaigns and lookbooks with a natural, light-filled feel, and I love what {brand} is building.\n\nHere\u2019s my portfolio: {portfolio}\n\nIf you have shoots planned this year, I\u2019d love to send a few ideas.\n\nThank you,\n{me}'}],
+ estimates:[{id:'se1',client:'Salt & Pine Swim',project:'Summer drop',date:D(-1),valid:D(13),status:'Draft',items:[{d:'Creative fee, 2 shoot days',q:2,r:2400},{d:'Usage: web and social, 1 year',q:1,r:1500},{d:'Retouching, 40 images',q:40,r:25},{d:'Travel to Tulum',q:1,r:900}],tax:0,deposit:50,notes:'50% deposit holds the dates. Balance due on delivery.',why:'Two shoot days at your usual day rate, with usage priced on its own so the brand sees what the licence costs. Retouching is per image because they asked for 40 finals. Travel covers your flights and one night; if they book travel themselves, take that line off.'}],
+ contracts:[{id:'sc1',from:'se1',client:'Salt & Pine Swim',contact:'Mia Chen',email:'mia@example.com',project:'Summer drop',shoot:D(48),place:'Tulum, Mexico',deliver:'40 retouched images, high-res and web sizes, by online gallery',delivery:21,usage:'Web and social, 1 year, worldwide',fee:8200,deposit:50,revisions:1,cancel:14,status:'Draft',clauses:{usage:true,cancel:true,revisions:true,credit:true,portfolio:true,weather:true,late:true,raw:true}}],
+ posts:[{id:'so1',cap:'Winter lookbook, behind the scenes',date:D(2),ord:9,tone:0},{id:'so2',cap:'Studio portrait',date:D(5),ord:8,tone:1},{id:'so3',cap:'Coastline, film',date:D(8),ord:7,tone:2},{id:'so4',cap:'Coffee shop light',date:D(-2),ord:6,posted:true,tone:3},{id:'so5',cap:'Hands and ceramics',date:D(-6),ord:5,posted:true,tone:4},{id:'so6',cap:'Snow day',date:D(-10),ord:4,posted:true,tone:5},{id:'so7',cap:'Desert dusk',date:D(-15),ord:3,posted:true,tone:2},{id:'so8',cap:'Linen and shadows',date:D(-19),ord:2,posted:true,tone:1},{id:'so9',cap:'Self portrait',date:D(-24),ord:1,posted:true,tone:0}]
+};
+const TONES=['linear-gradient(160deg,#C9B49A,#6E5B45)','linear-gradient(200deg,#E4DCCF,#9C8A73)','linear-gradient(170deg,#A8B5B9,#4F5D63)','linear-gradient(150deg,#D8C39A,#8A6A3E)','linear-gradient(190deg,#BFA58C,#4E3E2F)','linear-gradient(180deg,#F1EEE8,#B9B3A8)'];
+const SETUP=[
+ {id:'gc',tag:'Connect',t:'Connect Google Calendar',d:'claude.ai Settings, then Connectors, then Google Calendar. Then turn on Show my Google Calendar on this page. Read only.'},
+ {id:'gm',tag:'Connect',t:'Connect your email (Gmail)',d:'Lets Check my inbox show your last email with each brand. Read only, it never sends. On Outlook or Superhuman? Add that connector, or type the date yourself.'},
+ {id:'rf',tag:'Connect',t:'One receipts folder for the year',d:'A Dropbox or Drive folder like Receipts 2027, a subfolder per month. Snap receipts with the app as you go and paste each link on its expense.'},
+ {id:'bk',tag:'Skip',t:'Bank and cards: export, don\u2019t connect',d:'Never give a bank login to a dashboard. Once a month, download the CSV statement and paste it into Finances. Keep one card for the business only.'},
+ {id:'pt',tag:'Do once',t:'Move the pitch sheet over',d:'Copy the rows from your Google Sheet and paste them into Pitches. Keep the sheet as a backup, then stop updating it.'},
+ {id:'sb',tag:'Do once',t:'List every subscription',d:'Go through last month\u2019s card statement and add each tool that renews.'},
+ {id:'ig',tag:'Skip',t:'Instagram: plan here, post by hand',d:'No connection needed. For scheduling later, Later, Planoly and Preview are the usual options.'},
+ {id:'ac',tag:'Optional',t:'Accounting software, later',d:'When income grows: QuickBooks Solopreneur, Wave or FreshBooks. Keeper finds write-offs from your card. Download the CSV from here when you switch.'},
+ {id:'cr',tag:'Optional',t:'Contracts and invoices',d:'Keep using HoneyBook, Dubsado, Studio Ninja or a template, and log each invoice in Finances.'},
+ {id:'tx',tag:'Do once',t:'Set your tax set-aside',d:'In Settings, pick the % of profit to put aside, often 25 to 30%, and move it to savings each month.'}
+];
+const WIDGETS={coll:'Warm Collective',todos:'To do today',week:'Week at a glance',follow:'Follow-ups',proj:'Coming up',pipe:'Pitch pipeline',agenda:'Today\u2019s calendar',money:'This month',income:'Six months',goals:'Goals in motion'};
+const DEF_LAYOUT={main:['todos','week','follow','proj','pipe'],side:['agenda','coll','money','income','goals'],hidden:[]};
+
+/* ---------- state ---------- */
+const S={settings:{}};for(const k of LISTS)S[k]=[];
+let db=null,assets=null,mcp=null,ask=null,dls=null,local=true;
+const BASE='cd/v1/';
+const sampleOn=()=>!S.settings.samplesCleared;
+const L=k=>S[k].length||!sampleOn()?S[k]:(SAMPLE[k]||[]);
+const isS=x=>/^s[tpqixslgordfec][0-9]/.test(x&&x.id||'');
+let MEN='';const ST=()=>{const o={...(sampleOn()?SAMPLE.settings:{}),...S.settings};if(!S.settings.name&&MEN&&!sampleOn())o.name=MEN;return o};
+function saveLocal(){try{localStorage.setItem('cd-v1',JSON.stringify(S))}catch(e){}}
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem('cd-v1')||'null');if(v)for(const k in v)S[k]=v[k]}catch(e){}}
+function adopt(list){if(S[list].length||!sampleOn())return;S[list]=(SAMPLE[list]||[]).map(x=>({...x}));if(!local&&db)for(const x of S[list])db.collection(BASE+list).doc(x.id).set(x).catch(()=>{})}
+const HIST=[];let undoing=false;
+const snap=o=>o==null?null:JSON.parse(JSON.stringify(o));
+function remember(h){if(undoing)return;HIST.push(h);if(HIST.length>80)HIST.shift()}
+async function undo(){const h=HIST.pop();if(!h){toast(T('Nothing to undo'));return}undoing=true;
+  try{if(h.type==='set'){S.settings=h.before;render();if(local)saveLocal();else await db.collection(BASE+'meta').doc('settings').set(h.before)}
+  else if(h.before==null)await del(h.list,h.id);else await put(h.list,h.before)}finally{undoing=false}toast(T('Undone'))}
+async function put(list,item){adopt(list);remember({type:'item',list,id:item.id,before:snap(S[list].find(x=>x.id===item.id))});const i=S[list].findIndex(x=>x.id===item.id);if(i>=0)S[list][i]=item;else S[list].push(item);render();if(local)return saveLocal();try{await db.collection(BASE+list).doc(item.id).set(item)}catch(e){toast('Not saved, try again')}}
+async function del(list,id){adopt(list);remember({type:'item',list,id,before:snap(S[list].find(x=>x.id===id))});S[list]=S[list].filter(x=>x.id!==id);render();if(local)return saveLocal();try{await db.collection(BASE+list).doc(id).delete()}catch(e){}}
+async function putSet(p){remember({type:'set',before:snap(S.settings)});S.settings={...S.settings,...p};render();if(local)return saveLocal();try{await db.collection(BASE+'meta').doc('settings').set(S.settings)}catch(e){}}
+
+const COLL0={"events": [{"t": "RISE · WEEKLY MENTORING CALL · 10 AM PT", "start": "2026-12-22T18:00:00.000Z", "end": "2026-12-22T19:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-10-am-pt-943d77", "aud": "RISE"}, {"t": "RISE Beyond · Bi-monthly call", "start": "2026-12-22T23:30:00.000Z", "end": "2026-12-23T00:30:00.000Z", "url": "https://www.warm-collective.community/c/calls-f4850c/rise-beyond-bi-monthly-call-e2711e", "aud": "RISE Beyond"}, {"t": "RISE · WEEKLY MENTORING CALL · 1 PM PT", "start": "2026-12-29T21:00:00.000Z", "end": "2026-12-29T22:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-1-pm-pt-19dca2", "aud": "RISE"}, {"t": "RISE · WEEKLY MENTORING CALL · 10 AM PT", "start": "2027-01-05T18:00:00.000Z", "end": "2027-01-05T19:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-10-am-pt-197e87", "aud": "RISE"}, {"t": "RISE Beyond · Bi-monthly call", "start": "2027-01-05T23:30:00.000Z", "end": "2027-01-06T00:30:00.000Z", "url": "https://www.warm-collective.community/c/calls-f4850c/rise-beyond-bi-monthly-call-418f8b", "aud": "RISE Beyond"}, {"t": "RISE · WEEKLY MENTORING CALL · 1 PM PT", "start": "2027-01-12T21:00:00.000Z", "end": "2027-01-12T22:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-1-pm-pt-961193", "aud": "RISE"}, {"t": "RISE · WEEKLY MENTORING CALL · 10 AM PT", "start": "2027-01-19T18:00:00.000Z", "end": "2027-01-19T19:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-10-am-pt-3f6f9f", "aud": "RISE"}, {"t": "RISE Beyond · Bi-monthly call", "start": "2027-01-19T23:30:00.000Z", "end": "2027-01-20T00:30:00.000Z", "url": "https://www.warm-collective.community/c/calls-f4850c/rise-beyond-bi-monthly-call-0d3ecb", "aud": "RISE Beyond"}, {"t": "RISE · WEEKLY MENTORING CALL · 1 PM PT", "start": "2027-01-26T21:00:00.000Z", "end": "2027-01-26T22:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-1-pm-pt-817b8c", "aud": "RISE"}, {"t": "RISE · WEEKLY MENTORING CALL · 10 AM PT", "start": "2027-02-02T18:00:00.000Z", "end": "2027-02-02T19:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-10-am-pt-0af47e", "aud": "RISE"}, {"t": "RISE Beyond · Bi-monthly call", "start": "2027-02-02T23:30:00.000Z", "end": "2027-02-03T00:30:00.000Z", "url": "https://www.warm-collective.community/c/calls-f4850c/rise-beyond-bi-monthly-call-eb36d8", "aud": "RISE Beyond"}, {"t": "RISE · WEEKLY MENTORING CALL · 1 PM PT", "start": "2027-02-09T21:00:00.000Z", "end": "2027-02-09T22:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-1-pm-pt-032602", "aud": "RISE"}, {"t": "RISE · WEEKLY MENTORING CALL · 10 AM PT", "start": "2027-02-16T18:00:00.000Z", "end": "2027-02-16T19:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-10-am-pt-4561c5", "aud": "RISE"}, {"t": "RISE Beyond · Bi-monthly call", "start": "2027-02-16T23:30:00.000Z", "end": "2027-02-17T00:30:00.000Z", "url": "https://www.warm-collective.community/c/calls-f4850c/rise-beyond-bi-monthly-call-3fefa0", "aud": "RISE Beyond"}, {"t": "RISE · WEEKLY MENTORING CALL · 1 PM PT", "start": "2027-02-23T21:00:00.000Z", "end": "2027-02-23T22:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-1-pm-pt-1d78e6", "aud": "RISE"}, {"t": "RISE · WEEKLY MENTORING CALL · 10 AM PT", "start": "2027-03-02T18:00:00.000Z", "end": "2027-03-02T19:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-10-am-pt-d26e57", "aud": "RISE"}, {"t": "RISE Beyond · Bi-monthly call", "start": "2027-03-02T23:30:00.000Z", "end": "2027-03-03T00:30:00.000Z", "url": "https://www.warm-collective.community/c/calls-f4850c/rise-beyond-bi-monthly-call-cb50f0", "aud": "RISE Beyond"}, {"t": "RISE · WEEKLY MENTORING CALL · 1 PM PT", "start": "2027-03-09T21:00:00.000Z", "end": "2027-03-09T22:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-1-pm-pt-ebde90", "aud": "RISE"}, {"t": "RISE · WEEKLY MENTORING CALL · 10 AM PT", "start": "2027-03-16T17:00:00.000Z", "end": "2027-03-16T18:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-10-am-pt-fb38ae", "aud": "RISE"}, {"t": "RISE Beyond · Bi-monthly call", "start": "2027-03-16T22:30:00.000Z", "end": "2027-03-16T23:30:00.000Z", "url": "https://www.warm-collective.community/c/calls-f4850c/rise-beyond-bi-monthly-call-4a8bac", "aud": "RISE Beyond"}, {"t": "RISE · WEEKLY MENTORING CALL · 1 PM PT", "start": "2027-03-23T20:00:00.000Z", "end": "2027-03-23T21:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-1-pm-pt-d9daae", "aud": "RISE"}, {"t": "RISE · WEEKLY MENTORING CALL · 10 AM PT", "start": "2027-03-30T17:00:00.000Z", "end": "2027-03-30T18:00:00.000Z", "url": "https://www.warm-collective.community/c/meetups-calls-f65432/rise-weekly-mentoring-call-10-am-pt-6ffa65", "aud": "RISE"}, {"t": "RISE Beyond · Bi-monthly call", "start": "2027-03-30T22:30:00.000Z", "end": "2027-03-30T23:30:00.000Z", "url": "https://www.warm-collective.community/c/calls-f4850c/rise-beyond-bi-monthly-call-2cb239", "aud": "RISE Beyond"}], "links": [{"t": "Ask Away", "d": "Pricing, clients, anything", "u": "https://www.warm-collective.community/c/ask-away"}, {"t": "Pricing + Usage & Licensing", "d": "Rates, usage, estimates", "u": "https://www.warm-collective.community/c/pricing-usage-licensing-8a4ae2"}, {"t": "Pitching & Outreach", "d": "Dream 10, the pitch, follow-ups", "u": "https://www.warm-collective.community/c/pitching-outreach-b18d46"}, {"t": "Contracts & Legal", "d": "Templates and terms", "u": "https://www.warm-collective.community/c/contracts-legal-6550b9"}, {"t": "Live calls", "d": "Mentoring calls and Creative Talks", "u": "https://www.warm-collective.community/c/live-events"}, {"t": "Replays", "d": "Every past call", "u": "https://www.warm-collective.community/c/replay"}, {"t": "Resources", "d": "Guides, templates, tools", "u": "https://www.warm-collective.community/c/resources"}, {"t": "Jobs & collabs", "d": "Paid work and collaborations", "u": "https://www.warm-collective.community/c/job-opportunities"}, {"t": "RISE · Your Roadmap", "d": "For RISE members", "u": "https://www.warm-collective.community/c/rise-your-roadmap", "aud": "RISE"}], "teach": {"pricing": [["Know your non-negotiable rate", "The day rate you never go below, with some licensing built in."], ["Travel, scouting and prep are billable", "A travel day is around 25% of your day rate. Prep days and kit fees are standard."], ["Price by deliverables, not hours", "Around 30 images a day. Charge extra images on top. Bigger brands usually get fewer images."], ["Frame usage simply", "“1 year, digital, organic.” Say what’s included in the rate, never “usage is limited.”"], ["Lead with a ballpark", "“4 to 5 looks in a half day, my rate is X, it varies with the specifics”, then move to a quick call."], ["Small budget?", "Ask “what does a small budget mean to you?” Raise loyal clients gently through add-ons."]], "pitching": [["Dream 10, named humans", "“Marketing team” is not a person. Ten minutes of digging usually finds the name."], ["A one-liner you’d say out loud", "If you’d never say it to someone next to you at a bar, write it again."], ["Under 150 words", "Everything after the ask is for you, not for them. Show work inline, no friction."], ["Alignment, not volume", "10 brands that fit your portfolio beat 500 copy-paste emails."], ["Follow up: 1 week, then 2 weeks", "Still nothing? Leave it until next quarter or new work. Silence almost always means busy."], ["A no now can be a yes later", "Relationships, coffees and DMs count as much as cold emails. It’s a long game."]], "contracts": [["Deposit holds the date", "50% to book, balance on delivery."], ["Clean, digestible proposals", "Clear line items: creative direction, production, shoot day, post. Price first, details after."]]}};
+let COLL=COLL0;
+const AUDS={Collective:['Collective'],RISE:['Collective','RISE'],'RISE Beyond':['Collective','RISE','RISE Beyond']};
+const myAud=()=>AUDS[ST().tier||'Collective']||['Collective'];
+const colEvents=()=>(COLL.events||[]).filter(e=>myAud().includes(e.aud||'Collective')).map(e=>{const st=new Date(e.start),en=new Date(e.end||e.start);return{d:fmtD(st),tm:st,en,t:e.t,url:e.url,aud:e.aud,col:true}}).filter(e=>!isNaN(e.tm));
+/* ---------- calendar: sample events unless the owner turns their own calendar on ---------- */
+let gEv=[],gSt='',gAt=0,calM='';
+const useCal=()=>!!S.settings.useCal&&!!mcp;
+function ruleOn(r,d){const x=toDate(d);return r.kind==='weekly'?(r.days||[]).includes(x.getDay()):r.kind==='monthly'?x.getDate()===(+r.dom||1):false}
+function rulesOn(d){return L('rules').filter(r=>r.cal&&r.kind!=='note'&&ruleOn(r,d))}
+function events(){if(useCal())return gEv;if(!sampleOn())return[];return SAMPLE.events.map(e=>{const st=toDate(e.d);st.setMinutes(e.s);const en=toDate(e.d);en.setMinutes(e.e);return{d:e.d,tm:st,en,t:e.t,loc:e.loc||''}})}
+function gParse(pl){const out=[];for(const e of (pl&&pl.events)||[]){if(!e||e.status==='cancelled'||!e.start)continue;const t=String(e.summary||'Busy'),loc=String(e.location||'');if(e.start.date){let d=e.start.date;const end=(e.end&&e.end.date)||addDays(d,1);for(let i=0;d<end&&i<40;i++,d=addDays(d,1))out.push({d,t,loc})}else if(e.start.dateTime){const st=new Date(e.start.dateTime),en=new Date(e.end&&e.end.dateTime||e.start.dateTime);if(!isNaN(st))out.push({d:fmtD(st),tm:st,en,t,loc})}}return out}
+async function gLoad(){if(!useCal()){gEv=[];gSt='';render();return}const[y,m]=(calM||today().slice(0,7)).split('-').map(Number),a=fmtD(new Date(y,m-1,-7)),b=fmtD(new Date(y,m,8)),wa=mon0(today()),s=a<wa?a:wa,en=b>addDays(wa,8)?b:addDays(wa,8);
+  gSt='load';render();try{const r=await mcp.callTool('Google Calendar','list_events',{startTime:s+'T00:00:00',endTime:en+'T00:00:00',orderBy:'startTime',pageSize:250});gEv=gParse(r&&r.payload);gSt='ok';gAt=Date.now()}catch(e){const c=e&&e.code||'';gSt=/connected/.test(c)?'Google Calendar isn\u2019t connected yet.':/granted/.test(c)?'Allow Google Calendar when Claude asks.':'Couldn\u2019t load Google Calendar right now.'}render()}
+function calNote(){if(useCal())return gSt==='ok'?'Your Google Calendar · updated '+fmtT(new Date(gAt)):gSt==='load'?'Loading your calendar…':gSt;return sampleOn()?'Sample events. Your own calendar stays off unless you turn it on in Setup.':'Calendar is off. Turn it on in Setup.'}
+
+/* ---------- charts (inline SVG) ---------- */
+function barsSVG(labels,series,colors,h=150,w=560,fmt=money){w=Math.max(260,Math.round(w||560));pad=22,n=labels.length,gw=(w-pad)/n,bw=Math.min(26,(gw-10)/series.length),mx=Math.max(1,...series.flat());
+  let s=`<svg class="chart" viewBox="0 0 ${w} ${h+24}" role="img"><line x1="${pad}" x2="${w}" y1="${h}" y2="${h}" stroke="${css('--line')}"/>`;
+  labels.forEach((l,i)=>{const x0=pad+i*gw+(gw-bw*series.length-(series.length-1)*3)/2;series.forEach((ser,j)=>{const v=ser[i]||0,bh=v/mx*(h-14);s+=`<rect x="${x0+j*(bw+3)}" y="${h-bh}" width="${bw}" height="${Math.max(bh,v?2:0)}" rx="3" fill="${colors[j]}"><title>${esc(l)}: ${esc(fmt(v))}</title></rect>`});s+=`<text x="${pad+i*gw+gw/2}" y="${h+16}" text-anchor="middle">${esc(l)}</text>`});return s+'</svg>'}
+function ring(p,label,sub){const r=30,c=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="${r}" fill="none" stroke="${css('--soft')}" stroke-width="7"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="${css('--accent')}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle" style="font-size:15px;font-weight:700;fill:${css('--ink')}">${Math.round(p*100)}%</text></svg><b>${esc(label)}</b><small style="color:var(--muted)">${esc(sub)}</small></div>`}
+function donut(parts){const r=46,c=2*Math.PI*r;let off=0,s=`<svg class="chart" viewBox="0 0 120 120" style="max-width:150px;margin:0 auto"><circle cx="60" cy="60" r="${r}" fill="none" stroke="${css('--soft')}" stroke-width="16"/>`;const tot=parts.reduce((a,p)=>a+p.v,0)||1;
+  for(const p of parts){const len=p.v/tot*c;s+=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${p.c}" stroke-width="16" stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${esc(p.l)}</title></circle>`;off+=len}
+  return s+`<text x="60" y="58" text-anchor="middle" style="font-size:9px">This year</text><text x="60" y="73" text-anchor="middle" style="font-size:15px;font-weight:700;fill:${css('--ink')}">${money(tot)}</text></svg>`}
+const PAL=()=>[css('--ink'),css('--accent'),css('--pop'),'#8E8A80','#D6CFC2','#5E5A52','#B9B3A8'];
+
+/* ---------- render ---------- */
+let sM='plan',view='today',pF='active',pT='all',mM='biz',year=new Date().getFullYear(),igSel='',editing=false;
+const LEDE={calendar:'Shoots, deliveries, follow-ups and renewals on one calendar.',projects:'Every job, where it stands, and what happens next.',pitches:'Warm and cold contacts, the last email, and when to follow up.',money:'What came in, what went out, sorted for taxes. And the life side too.',goals:'Things you\u2019re not working on yet, but want to build towards.',social:'Plan the grid before it goes live, then post by hand.',kit:'Your portfolio and pitch emails, ready to send.',est:'Quote the job, then turn it into a contract in a few clicks.',rules:'The way you like to work: repeating days, boundaries and habits. Repeating rules show on your calendar.',setup:'What to connect, what to skip, and how to make it yours.'};
+function render(){
+  const st=ST(),now=nowTZ(),hr=now.getHours();LOC={tz:st.tz||'',lang:st.lang||'en',cur:st.cur||'USD'};document.documentElement.lang=LOC.lang;
+  document.documentElement.dataset.theme=st.theme||'studio';
+  document.querySelectorAll('.thm').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===(st.theme||'studio')));
+  $('brand').innerHTML=st.logo?`<img src="/_blob/${esc(st.logo)}" alt="${esc(st.studio||'Logo')}">`:`<span class="mark">${esc((st.studio||'Studio').toUpperCase())}</span>`;
+  $('lg-rm').hidden=!st.logo;$('based').textContent=(st.city?st.city+' · ':'')+now.toLocaleTimeString(lc(),{hour:'numeric',minute:'2-digit'});$('lg-up').hidden=!assets;$('fname').textContent=st.studio||'Studio';
+  $('tdate').textContent=now.toLocaleDateString(lc(),{weekday:'long',month:'long',day:'numeric'});
+  const GR={en:['Good','morning','afternoon','evening'],fr:['Bon','matin','après-midi','soir'],es:['Buenas','días','tardes','noches']}[LOC.lang]||['Good','morning','afternoon','evening'];const g=(LOC.lang==='fr'?(hr<18?'Bonjour':'Bonsoir')+(st.name?', '+esc(st.name):''):GR[0]+' <em>'+GR[hr<12?1:hr<18?2:3]+'</em>'+(st.name?', '+esc(st.name):''));const _g=''+(st.name?', '+esc(st.name):'');
+  const TT={calendar:'Your <em>calendar</em>',projects:'The <em>work</em>',pitches:'The <em>pitches</em>',money:'The <em>money</em>',goals:'The long <em>game</em>',social:'The <em>feed</em>',rules:'The <em>rules</em>',kit:'The <em>toolkit</em>',est:'Estimates <em>&amp; contracts</em>',setup:'Set <em>up</em>'};
+  $('hello').innerHTML=view==='today'?g:TT[view];{const i=VIEWS.indexOf(view),N=['Today','Calendar','Projects','Pitches','Finances','Goals','Social','Estimates','Toolkit','Rules','Setup'].map(T);$('vnum').textContent=p2(i+1)+' — '+N[i]}
+  $('intro').innerHTML=view==='today'?introText():esc(LEDE[view]||'');
+  applyLayout();rToday();rCal();rProj();rPitch();rMoney();rGoals();rSocial();rSetup();rRules();rKit();rCon();rSugg();translateDom();
+}
+function introText(){const t=today(),ev=events().filter(e=>e.d===t&&e.tm).sort((a,b)=>a.tm-b.tm),td=L('todos').filter(x=>(x.date===t||(x.date&&x.date<t))&&!x.done).length,fu=L('pitches').filter(x=>x.next&&x.next<=t&&x.stage!=='Booked'&&x.stage!=='Not now').length;
+  const nx=[];for(const p of L('projects')){if(p.due&&p.due>=t&&STAGES.indexOf(p.stage)<5)nx.push({d:p.due,t:`the ${p.client} delivery`});if(p.shoot&&p.shoot>t)nx.push({d:p.shoot,t:`the ${p.client} shoot`})}nx.sort((a,b)=>a.d.localeCompare(b.d));
+  const parts=[];
+  parts.push(ev.length?`<b>${ev.length} ${ev.length===1?'thing':'things'}</b> on the calendar today, starting with ${esc(ev[0].t)} at ${fmtT(ev[0].tm)}`:'a clear calendar today, good for deep work');
+  parts.push(td?`<b>${td} ${td===1?'to-do':'to-dos'}</b> left`:'nothing left on your list');
+  if(fu)parts.push(`<b>${fu} ${fu===1?'brand':'brands'}</b> waiting on a follow-up`);
+  const rd=rulesOn(t);let s=(rd.length?`It\u2019s <b>${esc(rd.map(r=>r.title).join(' and '))}</b>. `:'')+'You have '+parts.slice(0,-1).join(', ')+(parts.length>1?' and ':'')+parts.at(-1)+'.';
+  if(nx[0]){const n=diff(t,nx[0].d);s+=` Next up is ${esc(nx[0].t)}, ${n===0?'today':n===1?'tomorrow':'in '+n+' days'}.`}
+  return s}
+function applyLayout(){const lay={...DEF_LAYOUT,...(ST().layout||{})},all=Object.keys(WIDGETS),seen=new Set([...lay.main,...lay.side]);
+  for(const k of all)if(!seen.has(k))(DEF_LAYOUT.side.includes(k)?lay.side:lay.main).push(k);
+  const hid=new Set(lay.hidden||[]);
+  for(const [col,ids] of [['col-main',lay.main],['col-side',lay.side]]){const c=$(col);for(const id of ids){const el=document.querySelector(`.w[data-w="${id}"]`);if(!el)continue;if(el.parentNode!==c||c.lastElementChild!==el)c.appendChild(el);el.hidden=hid.has(id);el.draggable=editing}}
+  $('hstrip').innerHTML='<span>Hidden widgets:</span>'+([...hid].map(id=>`<button class="chipb" data-show="${id}">+ ${esc(WIDGETS[id])}</button>`).join('')||'<span>none. Use Hide on a widget to tuck it away.</span>');
+}
+function curLayout(){const ids=c=>[...$(c).querySelectorAll('.w')].map(e=>e.dataset.w);return{main:ids('col-main'),side:ids('col-side'),hidden:(ST().layout||{}).hidden||[]}}
+function rToday(){
+  const t=today(),td=L('todos').filter(x=>x.date===t||(x.date&&x.date<t&&!x.done)),open=td.filter(x=>!x.done).length;
+  $('tdsub').textContent=open?open+' open':'All done';
+  $('todos').innerHTML=td.length?td.map(x=>`<li class="${x.done?'done':''}"><input type="checkbox" data-todo="${esc(x.id)}" ${x.done?'checked':''} aria-label="Done"><span class="t">${esc(x.text)}${x.date<t?'<small>From '+esc(nice(x.date))+'</small>':''}</span><span class="row">${!x.done?`<button class="lnk" data-tmrw="${esc(x.id)}">Tomorrow</button>`:''}<button class="lnk" data-del="todos:${esc(x.id)}" aria-label="Remove">×</button></span></li>`).join(''):'<li><span></span><span class="empty">Nothing yet. Add your first thing below.</span><span></span></li>';
+  const fu=L('pitches').filter(x=>x.next&&x.next<=addDays(t,4)&&x.stage!=='Booked'&&x.stage!=='Not now').sort((a,b)=>a.next.localeCompare(b.next));
+  $('tfollow').innerHTML=fu.length?fu.map(x=>`<li><span class="pill ${x.next<=t?'hot':''}">${x.next<t?'Late':x.next===t?'Today':esc(nice(x.next))}</span><span><b>${esc(x.brand)}</b>${x.contact?' · '+esc(x.contact):''}<small>${esc(x.notes||x.stage)}</small></span><button class="lnk" data-done-fu="${esc(x.id)}">Done</button></li>`).join(''):'<li><span></span><span class="empty">No follow-ups due.</span><span></span></li>';
+  const pj=[];for(const p of L('projects')){if(p.shoot&&p.shoot>=t&&p.shoot<=addDays(t,21))pj.push({d:p.shoot,t:'Shoot · '+p.client,s:p.name});if(p.due&&p.due>=t&&p.due<=addDays(t,21)&&STAGES.indexOf(p.stage)<5)pj.push({d:p.due,t:'Delivery · '+p.client,s:p.name})}
+  pj.sort((a,b)=>a.d.localeCompare(b.d));
+  $('tproj').innerHTML=pj.length?pj.map(x=>`<li><span class="pill ink">${esc(nice(x.d))}</span><span><b>${esc(x.t)}</b><small>${esc(x.s||'')}</small></span><span class="hint" style="margin:0">${inDays(diff(t,x.d))}</span></li>`).join(''):'<li><span></span><span class="empty">Nothing in the next three weeks.</span><span></span></li>';
+  /* week chart */
+  const a=mon0(t),evs=events(),hrs=[...Array(7)].map((_,i)=>{const d=addDays(a,i);return evs.filter(e=>e.d===d&&e.tm).reduce((s,e)=>s+((e.en||e.tm)-e.tm)/36e5,0)});
+  $('wkchart').innerHTML=barsSVG(wdShort(),[hrs.map(h=>Math.round(h*10)/10)],[css('--accent')],120,$('wkchart').clientWidth,v=>v+' h');
+  const tot=hrs.reduce((x,y)=>x+y,0),busy=hrs.indexOf(Math.max(...hrs));$('wksub').textContent=tot?`${Math.round(tot)} hours booked, busiest on ${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][busy]}`:'Nothing booked this week';
+  /* pipeline */
+  const ps=L('pitches'),cnt=PSTAGE.map(s=>ps.filter(x=>x.stage===s).length),cols=PAL();
+  $('pipesub').textContent=ps.length+' brands · '+(cnt[2]+cnt[3])+' talking or booked';
+  $('pipe').innerHTML=`<div class="stack">${cnt.map((c,i)=>c?`<i style="width:${c/ps.length*100}%;background:${cols[i]}" title="${PSTAGE[i]}: ${c}"></i>`:'').join('')}</div><div class="legend">${PSTAGE.map((s,i)=>`<span><i style="background:${cols[i]}"></i>${s} ${cnt[i]}</span>`).join('')}</div>`;
+  /* agenda */
+  const ev=evs.filter(e=>e.d===t).sort((x,y)=>(x.tm||0)-(y.tm||0));
+  $('tcount').textContent=ev.length;$('tcap').textContent=ev.length===1?'thing on your calendar':'things on your calendar';
+  $('tagenda').innerHTML=ev.map(e=>`<li><span class="tm">${e.tm?fmtT(e.tm):'All day'}</span><span>${esc(e.t)}${e.loc?'<small>'+esc(e.loc)+'</small>':''}</span></li>`).join('');
+  $('gnote').textContent=calNote();
+  /* money */
+  const m=t.slice(0,7),inc=L('income').filter(x=>(x.date||'').startsWith(m)&&x.status==='Paid').reduce((s,x)=>s+(+x.amt||0),0),ex=L('expenses').filter(x=>(x.date||'').startsWith(m)).reduce((s,x)=>s+(+x.amt||0),0),pct=(+ST().taxPct||28)/100;
+  $('mnet').textContent=money(inc-ex);$('minc').textContent=money(inc);$('mexp').textContent=money(ex);$('mopen').textContent=money(L('income').filter(x=>x.status!=='Paid').reduce((s,x)=>s+(+x.amt||0),0));$('mtax').textContent=money(Math.max(0,inc-ex)*pct);
+  /* six months */
+  const ms=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return fmtD(d).slice(0,7)});
+  $('incchart').innerHTML=barsSVG(ms.map(x=>monShort(+x.slice(5)-1)),[ms.map(k=>L('income').filter(x=>(x.date||'').startsWith(k)&&x.status==='Paid').reduce((s,x)=>s+(+x.amt||0),0)),ms.map(k=>L('expenses').filter(x=>(x.date||'').startsWith(k)).reduce((s,x)=>s+(+x.amt||0),0))],[css('--ink'),css('--accent')],140,$('incchart').clientWidth);
+  /* collective */
+  const ce=colEvents().filter(e=>e.tm>=nowTZ()).sort((a,b)=>a.tm-b.tm).slice(0,3);
+  $('colsub').textContent=(ST().tier||'Collective')+' member · next calls and shortcuts';
+  $('colev').innerHTML=ce.length?ce.map(e=>`<li><span class="pill ink">${esc(nice(e.d))}</span><span>${safeUrl(e.url)?`<a href="${esc(e.url)}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:600;text-decoration:none">${esc(e.t)}</a>`:esc(e.t)}<small>${esc(fmtT(e.tm))} your time · ${esc(e.aud||'Collective')}</small></span><span></span></li>`).join(''):'<li><span></span><span class="empty">No calls scheduled for your membership yet.</span><span></span></li>';
+  $('colinks').innerHTML=(COLL.links||[]).filter(l=>myAud().includes(l.aud||'Collective')).slice(0,6).map(l=>safeUrl(l.u)?`<a href="${esc(l.u)}" target="_blank" rel="noopener" title="${esc(l.d||'')}">${esc(l.t)} ↗</a>`:'').join('');
+  /* goal rings */
+  const gs=L('goals').filter(g=>g.col!=='done'&&(g.steps||[]).length);
+  $('rings').innerHTML=gs.length?gs.slice(0,4).map(g=>{const st=g.steps,dn=st.filter(s=>s.d).length;return ring(dn/st.length,g.title.length>26?g.title.slice(0,24)+'…':g.title,dn+' of '+st.length+' steps')}).join(''):'<p class="empty">Add small steps to a goal to see it here.</p>';
+}
+function rCal(){
+  const t=today();if(!calM)calM=t.slice(0,7);const[y,mo]=calM.split('-').map(Number),first=new Date(y,mo-1,1);
+  $('ctitle').textContent=monName(mo-1,y)+' '+y;
+  const lead=(first.getDay()+6)%7,start=fmtD(new Date(y,mo-1,1-lead)),by={},add=(d,o)=>(by[d]=by[d]||[]).push(o);
+  for(const e of events())add(e.d,{c:/^Shoot/.test(e.t)?'p':'',t:(e.tm?fmtT(e.tm)+' ':'')+e.t,o:e.tm?e.tm.getHours()*60+e.tm.getMinutes():-1});
+  for(const p of L('projects')){if(p.shoot&&!events().some(e=>e.d===p.shoot&&/shoot/i.test(e.t)))add(p.shoot,{c:'p',t:'Shoot · '+p.client,o:-2});if(p.due&&STAGES.indexOf(p.stage)<5)add(p.due,{c:'p',t:'Due · '+p.client,o:-2})}
+  for(const x of L('pitches'))if(x.next&&x.stage!=='Booked'&&x.stage!=='Not now')add(x.next,{c:'d',t:'Follow up · '+x.brand,o:-3});
+  for(const s of L('subs'))if(s.renews)add(s.renews,{c:'t',t:'Renews · '+s.name,o:2000});
+  for(let i=0;i<42;i++){const d=addDays(start,i);for(const r of rulesOn(d))add(d,{c:'r',t:'\u2726 '+r.title,o:-9})}
+  for(const e of colEvents())add(e.d,{c:'col',t:fmtT(e.tm)+' '+e.t,o:e.tm.getHours()*60+e.tm.getMinutes()});
+  let h=wdShort().map(d=>`<div class="dw">${d}</div>`).join('');
+  for(let i=0;i<42;i++){const d=addDays(start,i);if(i>=35&&d.slice(0,7)!==calM)break;const es=(by[d]||[]).sort((a,b)=>a.o-b.o);h+=`<div class="dc${d.slice(0,7)!==calM?' out':''}${d===t?' now':''}"><span class="n">${+d.slice(8)}</span>${es.slice(0,4).map(e=>`<span class="ev ${e.c}" title="${esc(e.t)}">${esc(e.t)}</span>`).join('')}${es.length>4?`<span class="ev t">+${es.length-4} more</span>`:''}</div>`}
+  $('cal').innerHTML=h;$('gstat').textContent=calNote();
+}
+function rProj(){
+  $('pfilter').innerHTML=[['active','Active'],['done','Done'],['all','All']].map(([k,l])=>`<button data-pf="${k}" aria-pressed="${pF===k}">${l}</button>`).join('');
+  const all=L('projects'),ps=all.filter(p=>pF==='all'||(pF==='done')===(p.stage==='Paid')).sort((a,b)=>(a.shoot||'9').localeCompare(b.shoot||'9'));
+  const cols=PAL(),cnt=STAGES.map(s=>all.filter(p=>p.stage===s).length);
+  $('pstack').innerHTML=cnt.map((c,i)=>c?`<i style="width:${c/all.length*100}%;background:${cols[i%cols.length]}" title="${STAGES[i]}: ${c}"></i>`:'').join('');
+  $('plegend').innerHTML=STAGES.map((s,i)=>cnt[i]?`<span><i style="background:${cols[i%cols.length]}"></i>${s} ${cnt[i]}</span>`:'').join('');
+  $('pbooked').textContent=money(all.filter(p=>p.stage!=='Inquiry'&&p.stage!=='Paid').reduce((a,p)=>a+(+p.fee||0),0));
+  $('plist').innerHTML=ps.length?ps.map(p=>{const si=STAGES.indexOf(p.stage);return `<article class="panel pcard"><span class="cl">${esc(p.client)}</span><h2>${esc(p.name||'Untitled project')}</h2>
+   <div class="stages" title="${esc(p.stage)}">${STAGES.map((s,i)=>`<i class="${i<si?'on':i===si?'cur':''}"></i>`).join('')}</div>
+   <select data-pstage="${esc(p.id)}" aria-label="Stage">${STAGES.map(s=>`<option${s===p.stage?' selected':''}>${s}</option>`).join('')}</select>
+   <div class="facts">${p.shoot?`<span>Shoot <b>${esc(nice(p.shoot))}</b></span>`:''}${p.due?`<span>Due <b>${esc(nice(p.due))}</b></span>`:''}${p.fee?`<span>Fee <b>${money(p.fee)}</b></span>`:''}</div>
+   <div class="where">${esc(p.where||'No update yet.')}${p.at?`<small>Updated ${esc(nice(p.at))}</small>`:''}</div>
+   ${p.next?`<div class="facts"><span>Next: <b>${esc(p.next)}</b></span></div>`:''}
+   <div class="row"><button class="btn sm" data-pupd="${esc(p.id)}">Update where I'm at</button><button class="lnk" data-pedit="${esc(p.id)}">Edit</button></div></article>`}).join(''):'<p class="empty">No projects here.</p>';
+}
+let pV='board';
+const AVC=['#AF956F','#8A7350','#C2A882','#9C8467','#B89C76','#7E6A4E'];
+const avc=n=>AVC[[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
+const ini=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function teachList(k){return(COLL.teach&&COLL.teach[k]||[]).map((x,i)=>`<li><span class="n">${p2(i+1)}</span><span><b style="font-weight:600;color:var(--ink)">${esc(x[0])}</b><small>${esc(x[1])}</small></span></li>`).join('')}
+function rPitch(){$('tpitch').innerHTML=teachList('pitching');
+  const all=L('pitches'),t=today(),act=x=>x.stage!=='Booked'&&x.stage!=='Not now';
+  const due=all.filter(x=>x.next&&x.next<=t&&act(x)).length,warm=all.filter(x=>x.type==='warm').length,live=all.filter(x=>x.stage==='Talking'||x.stage==='Booked').length,contacted=all.filter(x=>x.stage!=='To pitch').length,replied=all.filter(x=>x.lastWho==='From them'||x.stage==='Talking'||x.stage==='Booked').length,rate=contacted?Math.round(replied/contacted*100):0;
+  $('pkpi').innerHTML=`<div class="panel dark kp"><span class="k">Follow-ups due</span><span class="big">${due}</span><small>${due?'Nudge them today':'All caught up'}</small></div>
+   <div class="panel kp"><span class="k">Warm contacts</span><span class="big">${warm}</span><small>${all.length-warm} cold · ${all.length} brands in all</small></div>
+   <div class="panel kp"><span class="k">Talking or booked</span><span class="big">${live}</span><small>Pitches that became a conversation</small></div>
+   <div class="panel kp"><span class="k">Reply rate</span><div style="display:flex;align-items:center;gap:14px">${(()=>{const r=26,c=2*Math.PI*r;return `<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="${css('--soft')}" stroke-width="8"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${css('--accent')}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-rate/100)}" transform="rotate(-90 32 32)"/></svg>`})()}<span class="big">${rate}%</span></div><small>${replied} of ${contacted} pitched wrote back</small></div>`;
+  /* funnel: cumulative reach */
+  const steps=[['Listed',all.length],['Pitched',contacted],['Talking',live],['Booked',all.filter(x=>x.stage==='Booked').length]],mx=Math.max(1,all.length),fc=[css('--line'),css('--accent'),css('--ink'),css('--pop')];
+  $('pfunnel').innerHTML='<div class="funnel">'+steps.map(([l,v],i)=>`<div class="fr"><span>${l}</span><span class="fb"><i style="width:${v/mx*100}%;background:${fc[i]}"></i></span><b>${v}</b></div>`).join('')+'</div>';
+  /* 14-day timeline */
+  $('ptime').innerHTML='<div class="tl">'+[...Array(14)].map((_,i)=>{const d=addDays(t,i),xs=all.filter(x=>x.next===d&&act(x)),late=i===0?all.filter(x=>x.next&&x.next<t&&act(x)):[];const dt=toDate(d);return `<div class="d${i===0?' now':''}"><span class="dots">${[...late,...xs].map(x=>`<i class="${x.type==='warm'?'w':''}" title="${esc(x.brand)}${x.next<t?' (late)':''}"></i>`).join('')}</span><b>${dt.getDate()}</b><span>${'SMTWTFS'[dt.getDay()]}</span></div>`}).join('')+'</div><div class="legend"><span><i style="background:#8A7350;border-radius:50%"></i>Warm</span><span><i style="background:var(--accent);border-radius:50%"></i>Cold</span><span>Today includes anything late</span></div>';
+  $('ptype').innerHTML=[['all','All'],['warm','Warm'],['cold','Cold']].map(([k,l])=>`<button data-pt="${k}" aria-pressed="${pT===k}">${l} ${k==='all'?all.length:all.filter(x=>x.type===k).length}</button>`).join('');
+  $('pview').innerHTML=[['board','Board'],['list','List']].map(([k,l])=>`<button data-pv="${k}" aria-pressed="${pV===k}">${l}</button>`).join('');
+  const xs=all.filter(x=>pT==='all'||x.type===pT).sort((a,b)=>(a.next||'9').localeCompare(b.next||'9'));
+  $('pboard').hidden=pV!=='board';$('plistw').hidden=pV!=='list';
+  $('pboard').innerHTML=PSTAGE.map(st=>{const cs=xs.filter(x=>x.stage===st);return `<div class="pcol" data-pcol="${st}"><h3>${st}<span>${cs.length}</span></h3>${cs.map(x=>{const n=x.next?diff(t,x.next):null;return `<div class="bc" draggable="true" data-bc="${esc(x.id)}"><div class="top"><span class="av" style="background:${avc(x.brand)}">${esc(ini(x.brand))}</span><span><b>${esc(x.brand)}</b><span class="who">${esc(x.contact||'No contact yet')}</span></span></div>${x.notes?`<span class="nt">${esc(x.notes)}</span>`:''}<div class="ft"><span class="tag${x.type==='warm'?' w':''}">${x.type}</span>${n!==null&&act(x)?`<span class="pill ${n<=0?'hot':''}">${n<0?'Late':n===0?'Today':esc(nice(x.next))}</span>`:x.last?`<span>Last ${esc(nice(x.last))}</span>`:''}<button class="lnk" data-pqedit="${esc(x.id)}" style="padding:0">Edit</button></div></div>`}).join('')||'<p class="empty" style="font-size:12.5px;padding:4px">Drop a brand here</p>'}</div>`}).join('');
+  $('ptable').innerHTML=xs.length?xs.map(x=>`<tr><td data-l="Brand"><b style="color:var(--ink);font-weight:600">${esc(x.brand)}</b><br><span class="tag${x.type==='warm'?' w':''}">${x.type}</span></td><td data-l="Contact">${esc(x.contact||'')}${x.email?`<br><small style="color:var(--muted)">${esc(x.email)}</small>`:''}</td>
+   <td data-l="Stage"><select data-pst="${esc(x.id)}" aria-label="Stage">${PSTAGE.map(s=>`<option${s===x.stage?' selected':''}>${s}</option>`).join('')}</select></td>
+   <td data-l="Last email">${x.last?`${safeUrl(x.lastUrl)?`<a href="${esc(safeUrl(x.lastUrl))}" target="_blank" rel="noopener">${esc(nice(x.last))}</a>`:esc(nice(x.last))}<br><small style="color:var(--muted)">${esc(x.lastWho||'')}${x.lastSubj?' · '+esc(x.lastSubj):''}</small>`:'<small style="color:var(--muted)">—</small>'}</td>
+   <td data-l="Next follow-up"><input type="date" data-pnext="${esc(x.id)}" value="${esc(x.next||'')}" aria-label="Next follow-up" style="${x.next&&x.next<=t?'font-weight:700':''}"></td>
+   <td data-l="Notes">${esc(x.notes||'')}</td><td><button class="lnk" data-pqedit="${esc(x.id)}">Edit</button></td></tr>`).join(''):`<tr><td colspan="7" class="empty">No brands yet.</td></tr>`;
+}
+function rMoney(){
+  $('mmode').innerHTML=[['biz','Business'],['life','Life']].map(([k,l])=>`<button data-mm="${k}" aria-pressed="${mM===k}">${l}</button>`).join('');
+  $('m-biz').hidden=mM!=='biz';$('m-life').hidden=mM!=='life';$('mtitle').innerHTML=mM==='biz'?'The <em>business</em>':'Life <em>money</em>';
+  const Y=String(year),inY=x=>String(x.date||'').startsWith(Y),pct=+ST().taxPct||28;
+  const inc=L('income').filter(inY).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('inc').innerHTML=inc.length?inc.map(x=>`<tr><td data-l="Date">${esc(nice(x.date))}</td><td data-l="Client">${esc(x.client)}</td><td data-l="For">${esc(x.what||'')}</td><td class="num" data-l="Amount">${money2(x.amt)}</td><td data-l="Status"><select data-ist="${esc(x.id)}" aria-label="Status"><option${x.status==='Invoiced'?' selected':''}>Invoiced</option><option${x.status==='Paid'?' selected':''}>Paid</option></select></td><td><button class="lnk" data-del="income:${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No income logged this year.</td></tr>';
+  const ex=L('expenses').filter(inY).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const opts=c=>'<option value="">Pick a category</option>'+TAX.map(v=>`<option${v===c?' selected':''}>${esc(v)}</option>`).join('');
+  $('exp').innerHTML=ex.length?ex.map(x=>`<tr><td data-l="Date">${esc(nice(x.date))}</td><td data-l="Where">${esc(x.merchant)}</td><td class="num" data-l="Amount">${money2(x.amt)}</td><td data-l="Category"><select data-xc="${esc(x.id)}" aria-label="Category" style="${x.cat?'':'font-weight:700'}">${opts(x.cat)}</select></td><td data-l="Receipt">${safeUrl(x.receipt)?`<a href="${esc(safeUrl(x.receipt))}" target="_blank" rel="noopener">Open</a>`:x.receiptAsset?`<a href="/_blob/${esc(x.receiptAsset)}" target="_blank" rel="noopener">Open</a>`:`<button class="lnk" data-xr="${esc(x.id)}">Add</button>`}</td><td><button class="lnk" data-del="expenses:${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No expenses logged this year.</td></tr>';
+  if(!$('x-c').options.length)$('x-c').innerHTML=opts('');
+  const subs=L('subs');
+  $('subs').innerHTML=subs.length?[...subs].sort((a,b)=>(a.renews||'9').localeCompare(b.renews||'9')).map(x=>`<tr><td data-l="Tool">${esc(x.name)}</td><td class="num" data-l="Cost">${money2(x.amt)}</td><td data-l="Every">${x.every==='year'?'Year':'Month'}</td><td data-l="Renews">${esc(nice(x.renews))}</td><td><button class="lnk" data-del="subs:${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No subscriptions yet.</td></tr>';
+  const yi=inc.filter(x=>x.status==='Paid').reduce((a,x)=>a+(+x.amt||0),0),yo=inc.filter(x=>x.status!=='Paid').reduce((a,x)=>a+(+x.amt||0),0),ye=ex.reduce((a,x)=>a+(+x.amt||0),0);
+  $('ylabel').textContent=Y;$('ynet').textContent=money(yi-ye);$('yinc').textContent=money(yi);$('yexp').textContent=money(ye);$('yopen').textContent=money(yo);$('ytaxk').textContent='Set aside for taxes ('+pct+'%)';$('ytax').textContent=money(Math.max(0,yi-ye)*pct/100);
+  $('ysub').textContent=money(subs.reduce((a,x)=>a+(+x.amt||0)/(x.every==='year'?12:1),0));
+  const bc={};for(const x of ex){const c=x.cat||'Not sorted yet';bc[c]=(bc[c]||0)+(+x.amt||0)}const rows=Object.entries(bc).sort((a,b)=>b[1]-a[1]),cols=PAL();
+  $('catdonut').innerHTML=rows.length?donut(rows.map((r,i)=>({l:r[0],v:r[1],c:cols[i%cols.length]}))):'';
+  $('cats').innerHTML=rows.length?rows.map(([c,v],i)=>`<div class="bar"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${cols[i%cols.length]};margin-right:6px"></i>${esc(c)}</span><span class="tr"><i style="width:${v/rows[0][1]*100}%"></i></span><span class="v">${money(v)}</span></div>`).join(''):'<p class="empty">Categories show here as you log expenses.</p>';
+  if(document.activeElement!==$('rfolder'))$('rfolder').value=ST().receipts||'';
+  const miss=ex.filter(x=>!safeUrl(x.receipt)&&!x.receiptAsset).length;$('rmissing').innerHTML=(safeUrl(ST().receipts)?`<a href="${esc(safeUrl(ST().receipts))}" target="_blank" rel="noopener">Open the folder</a> · `:'')+esc(miss?miss+(miss===1?' expense is':' expenses are')+' missing a receipt.':'Every expense has a receipt.');
+  const m=today().slice(0,7),lm=L('life').filter(x=>(x.date||'').startsWith(m)),plan=S.settings.plan||(sampleOn()?SAMPLE.plan:{}),sp={};for(const x of lm)sp[x.cat]=(sp[x.cat]||0)+(+x.amt||0);
+  const cs=LIFE.filter(c=>plan[c]||sp[c]);
+  $('lbars').innerHTML=cs.length?cs.map(c=>{const p=+plan[c]||0,s=sp[c]||0;return `<div class="bar"><span>${esc(c)}</span><span class="tr"><i class="${p&&s>p?'over':''}" style="width:${p?Math.min(100,s/p*100):100}%"></i></span><span class="v">${money(s)}${p?' / '+money(p):''}</span></div>`}).join(''):'<p class="empty">Set a monthly plan, then log spending.</p>';
+  const pl=Object.entries(plan).filter(([c])=>c!=='Savings').reduce((a,[,v])=>a+(+v||0),0),spent=lm.filter(x=>x.cat!=='Savings').reduce((a,x)=>a+(+x.amt||0),0);
+  $('lplan').textContent=money(pl);$('lspent').textContent=money(spent);$('lleft').textContent=money(pl-spent);$('lsub').textContent=monName(+m.slice(5)-1)+' · '+T('against your plan');
+  $('lsaved').textContent=money(L('life').filter(x=>inY(x)&&x.cat==='Savings').reduce((a,x)=>a+(+x.amt||0),0));
+  const lr=L('life').filter(inY).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,40);
+  $('life').innerHTML=lr.length?lr.map(x=>`<tr><td data-l="Date">${esc(nice(x.date))}</td><td data-l="What">${esc(x.what)}</td><td data-l="Category">${esc(x.cat)}</td><td class="num" data-l="Amount">${money2(x.amt)}</td><td><button class="lnk" data-del="life:${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nothing logged yet.</td></tr>';
+  if(!$('l-c').options.length)$('l-c').innerHTML=LIFE.map(c=>`<option>${esc(c)}</option>`).join('');
+  const pf=$('lplanf');if(!pf.contains(document.activeElement))pf.innerHTML=LIFE.map(c=>`<div class="bar" style="grid-template-columns:minmax(0,1fr) 110px"><label for="pl-${c.replace(/\W/g,'')}">${esc(c)}</label><input type="number" id="pl-${c.replace(/\W/g,'')}" data-plan="${esc(c)}" value="${esc(plan[c]||'')}" placeholder="0" step="10"></div>`).join('');
+}
+function rGoals(){const gs=L('goals');
+  $('goals').innerHTML=GCOL.map(([k,l])=>`<div class="col"><h3>${l} · ${gs.filter(g=>g.col===k).length}</h3>${gs.filter(g=>g.col===k).map(g=>{const st=g.steps||[],dn=st.filter(s=>s.d).length;return `<div class="panel gcard"><b>${esc(g.title)}</b>${g.why?`<p>${esc(g.why)}</p>`:''}${st.length?`<div class="gprog"><i style="width:${dn/st.length*100}%"></i></div>`:''}${st.map((s,i)=>`<label class="stp"><input type="checkbox" data-gstep="${esc(g.id)}:${i}" ${s.d?'checked':''}>${esc(s.t)}</label>`).join('')}
+   <div class="row" style="margin-top:8px"><button class="lnk" data-gsadd="${esc(g.id)}">+ Step</button><select data-gmove="${esc(g.id)}" aria-label="Move goal" style="width:auto;flex:1;font-size:12.5px">${GCOL.map(([kk,ll])=>`<option value="${kk}"${kk===g.col?' selected':''}>${ll}</option>`).join('')}</select><button class="lnk" data-del="goals:${esc(g.id)}" aria-label="Remove goal">×</button></div></div>`}).join('')}</div>`).join('')}
+function rSocial(){const t=today(),ps=[...L('posts')].sort((a,b)=>(+b.ord||0)-(+a.ord||0)),st=ST();
+  $('smode').innerHTML=[['plan','Plan'],['prev','Preview']].map(([k,l])=>`<button data-sm="${k}" aria-pressed="${sM===k}">${l}</button>`).join('');
+  $('s-plan').hidden=sM!=='plan';$('s-prev').hidden=sM!=='prev';$('shint').textContent=sM==='plan'?'Drag to reorder. Newest sits top left.':'How the profile will look with your planned posts.';
+  if(sM==='prev'){const h=st.handle||(sampleOn()?'mayalaurent.studio':'yourhandle'),bio=st.bio!=null?st.bio:(sampleOn()?'Photographer for brands with soul\nLookbooks · campaigns · film\nLos Angeles, booking spring':'');
+    $('s-prev').innerHTML=`<div class="phone"><div class="bar"><span>9:41</span><span class="isl"></span><span>●●● ▮</span></div><div class="hd">${esc(h)}</div><div class="pr"><span class="pa">${st.logo?`<img src="/_blob/${esc(st.logo)}" alt="">`:esc(ini(st.studio||st.name||'S'))}</span><div class="st"><span><b>${ps.length}</b>posts</span><span><b>${esc(st.followers||(sampleOn()?'4,812':'—'))}</b>followers</span><span><b>${esc(st.following||(sampleOn()?'612':'—'))}</b>following</span></div></div><div class="bio"><b>${esc(st.studio||'')}</b>${esc(bio)}</div><div class="btns"><span>Following</span><span>Message</span><span>Contact</span></div><div class="tabsi"><span>▦</span><span>▶</span></div><div class="fg">${ps.map(p=>`<i class="${p.posted?'':'pl'}" style="background:${p.img?`url(/_blob/${esc(p.img)}) center/cover`:TONES[(+p.tone||0)%TONES.length]}" title="${esc(p.cap||'')}${p.posted?'':' · planned'}"></i>`).join('')}</div></div>
+    <div class="two" style="max-width:520px;margin:20px auto 0"><div class="field"><label for="pv-h">Handle</label><input type="text" id="pv-h" value="${esc(st.handle||'')}" placeholder="${esc(h)}"></div><div class="field"><label for="pv-f">Followers</label><input type="text" id="pv-f" value="${esc(st.followers||'')}" placeholder="${esc(st.followers||(sampleOn()?'4,812':''))}"></div></div><div class="field" style="max-width:520px;margin:0 auto"><label for="pv-b">Bio</label><textarea id="pv-b" placeholder="Your bio">${esc(st.bio!=null?st.bio:'')}</textarea></div><p class="hint" style="text-align:center">Planned posts have a thin white frame in the preview.</p>`}
+  $('ig').innerHTML=`<button class="cell add" id="igadd" aria-label="Add photos">+</button>`+ps.map(p=>`<button class="cell" draggable="true" data-ig="${esc(p.id)}" aria-pressed="${p.id===igSel}" aria-label="${esc(p.cap||'Post')}" style="background:${p.img?'#ddd':TONES[(+p.tone||0)%TONES.length]}">${p.img?`<img src="/_blob/${esc(p.img)}" alt="">`:`<span class="cap">${esc((p.cap||'').split(/[ ,]/)[0])}</span>`}${p.posted?'':'<span class="st">Planned</span>'}${p.date?`<span class="pd">${esc(nice(p.date))}</span>`:''}</button>`).join('');
+  const p=ps.find(x=>x.id===igSel),ed=$('igedit');
+  if(!(ed.dataset.for===igSel&&ed.contains(document.activeElement))){ed.dataset.for=igSel;ed.innerHTML=!p?'<h2>Plan a <em>post</em></h2><p class="sub">Tap a square to edit it, or + to add photos.</p>':`<h2>Selected <em>post</em></h2><p class="sub">${p.posted?'Posted':'Planned'}</p><div class="field"><label for="ig-cap">Caption</label><textarea id="ig-cap">${esc(p.cap||'')}</textarea></div><div class="field"><label for="ig-date">Date</label><input type="date" id="ig-date" value="${esc(p.date||'')}"></div><div class="row"><button class="btn sm" id="igsave">Save</button><button class="btn sec sm" id="igpost">${p.posted?'Mark as planned':'Mark as posted'}</button><button class="lnk" data-del="posts:${esc(p.id)}">Remove</button></div>`}
+  const nx=ps.filter(x=>!x.posted&&x.date).sort((a,b)=>a.date.localeCompare(b.date));
+  $('ignext').innerHTML=nx.length?nx.map(x=>`<li><span class="pill">${esc(nice(x.date))}</span><span>${esc(x.cap||'Post')}</span><span class="hint" style="margin:0">${inDays(diff(t,x.date))}</span></li>`).join(''):'<li><span></span><span class="empty">Nothing planned.</span><span></span></li>'}
+function rSetup(){const done=new Set(S.setup.filter(x=>x.done).map(x=>x.id));
+  $('setup').innerHTML=SETUP.map(s=>`<li class="${done.has(s.id)?'done':''}"><input type="checkbox" data-setup="${s.id}" ${done.has(s.id)?'checked':''} aria-label="Done"><span><span class="t"><b style="font-weight:600;color:var(--ink)">${esc(s.t)}</b></span> <span class="pill ${s.tag==='Connect'?'hot':s.tag==='Skip'?'':'ink'}">${s.tag}</span><small>${esc(s.d)}</small></span><span></span></li>`).join('');
+  $('sdone').textContent=done.size+' / '+SETUP.length;
+  $('s-gc').textContent=useCal()?(gSt==='ok'?'On':'Checking'):'Off';$('s-gm').textContent=S.settings.gmailOk?'On':'Off';$('s-db').textContent=db?'Your account':'This device';
+  $('usecal').setAttribute('aria-pressed',!!S.settings.useCal);$('usecal').disabled=!mcp;
+  const y=new Date().getFullYear();$('taxd').innerHTML=[['04','15','Q1'],['06','15','Q2'],['09','15','Q3'],['01','15','Q4']].map(([m,d,q])=>{let iso=`${y}-${m}-${d}`;if(iso<today())iso=`${y+1}-${m}-${d}`;return [iso,q]}).sort().map(([iso,q])=>`<li><span class="pill">${esc(nice(iso))}</span><span>Estimated tax, ${q}<small>Self-employment tax is 15.3% on top of income tax</small></span><span class="hint" style="margin:0">${inDays(diff(today(),iso))}</span></li>`).join('');
+  if(!$('set-tz').options.length){const Z=['America/Los_Angeles','America/Denver','America/Chicago','America/New_York','America/Toronto','America/Mexico_City','Pacific/Honolulu','Europe/London','Europe/Paris','Europe/Madrid','Europe/Berlin','Europe/Lisbon','Australia/Sydney','Australia/Brisbane','Pacific/Auckland','Asia/Tokyo','Asia/Dubai'];$('set-tz').innerHTML='<option value="">This device\u2019s time</option>'+Z.map(z=>`<option value="${z}">${z.split('/').pop().replace(/_/g,' ')} (${z.split('/')[0]})</option>`).join('')}
+  if(!$('fset').contains(document.activeElement)){$('set-name').value=S.settings.name||'';$('set-studio').value=S.settings.studio||'';$('set-tax').value=S.settings.taxPct||28;$('set-city').value=S.settings.city||'';$('set-tz').value=S.settings.tz||'';$('set-lang').value=S.settings.lang||'en';$('set-cur').value=S.settings.cur||'USD';$('set-tier').value=S.settings.tier||'Collective'}
+  $('clrs').hidden=!sampleOn()}
+
+
+
+const IDEAS=[{kind:'weekly',days:[5],title:'Finance Friday',what:'Expenses, receipts, invoices.',area:'Finances'},{kind:'weekly',days:[1],title:'Plan Monday',what:'Plan the week and the posts.',area:'Calendar'},{kind:'weekly',days:[3],title:'Content Wednesday',what:'Shoot and caption the week\u2019s posts.',area:'Social'},{kind:'monthly',dom:1,title:'Raise-your-rates check',what:'Look at last month\u2019s jobs and fees.',area:'Finances'},{kind:'note',title:'Deposit before I book the date',what:'50% to hold any shoot date.',area:'Projects'},{kind:'note',title:'Back up every shoot to two drives the same day',what:'',area:'Projects'}];
+function ruleWhen(r){return r.kind==='weekly'?'Every '+(r.days||[]).map(i=>WDL[i]).join(' & '):r.kind==='monthly'?'Every month on the '+(+r.dom||1)+((n=>n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th')(+r.dom||1)):'Always'}
+function rRules(){const rs=L('rules'),t=today(),td=toDate(t).getDay();
+  $('rweek').innerHTML=[1,2,3,4,5,6,0].map(i=>`<div class="c${i===td?' now':''}"><span>${esc(new Date(2026,10,29+i).toLocaleDateString(lc(),{weekday:'short'}))}</span>${rs.filter(r=>r.kind==='weekly'&&(r.days||[]).includes(i)).map(r=>`<b data-redit="${esc(r.id)}" title="${esc(r.what||'')}">${esc(r.title)}</b>`).join('')}</div>`).join('');
+  $('rlist').innerHTML=rs.length?rs.map(r=>`<li><span class="pill ${r.kind==='note'?'':'ink'}">${r.kind==='weekly'?'Weekly':r.kind==='monthly'?'Monthly':'Rule'}</span><span><b style="font-weight:600;color:var(--ink)">${esc(r.title)}</b><small>${esc(ruleWhen(r))}${r.area?' · '+esc(r.area):''}${r.what?' · '+esc(r.what):''}${r.cal&&r.kind!=='note'?' · on calendar':''}</small></span><span class="row"><button class="lnk" data-redit="${esc(r.id)}">Edit</button><button class="lnk" data-del="rules:${esc(r.id)}" aria-label="Remove">×</button></span></li>`).join(''):'<li><span></span><span class="empty">No rules yet.</span><span></span></li>';
+  const on=rulesOn(t);$('rtoday').textContent=on.length?on.map(r=>r.title).join(' · '):T('A free day');$('rtodayw').textContent=on.map(r=>r.what).filter(Boolean).join(' ')||T('No repeating rule today.');
+  $('ridea').innerHTML=IDEAS.filter(x=>!rs.some(r=>r.title===x.title)).map((x,i)=>`<button class="chipb" data-ridea="${IDEAS.indexOf(x)}">+ ${esc(x.title)}</button>`).join('')||'<p class="empty">You have them all.</p>'}
+function editRule(r){r=r||{id:uid(),kind:'weekly',days:[5],cal:true};const dchk=[1,2,3,4,5,6,0].map(i=>`<label class="chipb" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="day" value="${i}" ${(r.days||[]).includes(i)?'checked':''}>${WDL[i].slice(0,3)}</label>`).join(' ');
+  openDlg(`<h2>${r.title?'Edit rule':'New rule'}</h2>${fld('title','Rule',r.title||'','text','placeholder="e.g. Finance Friday"')}${fld('what','What it means (optional)',r.what||'')}<div class="field"><label for="d-kind">How often</label><select id="d-kind" name="kind"><option value="weekly"${r.kind==='weekly'?' selected':''}>Every week, on certain days</option><option value="monthly"${r.kind==='monthly'?' selected':''}>Every month, on one date</option><option value="note"${r.kind==='note'?' selected':''}>Always (a boundary or habit)</option></select></div><div class="field" id="d-days"><label>Days</label><div class="row">${dchk}</div></div>${fld('dom','Day of the month',r.dom||1,'number','min="1" max="28"')}<div class="two">${sel('area','Part of the business',['Calendar','Projects','Pitches','Finances','Goals','Social'],r.area||'Calendar')}<div class="field"><label><input type="checkbox" name="cal" ${r.cal!==false?'checked':''}> Show on my calendar</label></div></div>`,fd=>{const t=String(fd.get('title')||'').trim();if(!t)return false;const o={...r,title:t,what:String(fd.get('what')||''),kind:fd.get('kind'),days:fd.getAll('day').map(Number),dom:+fd.get('dom')||1,area:fd.get('area'),cal:!!fd.get('cal')};if(o.kind==='weekly'&&!o.days.length){toast('Pick at least one day');return false}put('rules',o)});
+  const k=$('d-kind'),sync=()=>{$('d-days').hidden=k.value!=='weekly';$('d-dom').closest('.field').hidden=k.value!=='monthly'};k.onchange=sync;sync()}
+
+
+/* ---------- toolkit ---------- */
+let fSel='',eSel='';
+function fill(t,x){const st=ST(),pf=L('docs').find(d=>d.kind==='Portfolio'),pl=pf?(safeUrl(pf.url)||(pf.asset?location.origin+'/_blob/'+pf.asset:'[portfolio link]')):'[portfolio link]';return String(t||'').replace(/\{brand\}/g,x?x.brand:'{brand}').replace(/\{name\}/g,x&&x.contact?x.contact.split(/[ ,]/)[0]:'there').replace(/\{me\}/g,st.name||'').replace(/\{city\}/g,st.city||'').replace(/\{portfolio\}/g,pl)}
+const etotal=e=>{const sub=(e.items||[]).reduce((a,i)=>a+(+i.q||0)*(+i.r||0),0),tax=sub*(+e.tax||0)/100,tot=sub+tax;return{sub,tax,tot,dep:tot*(+e.deposit||0)/100}};
+function rKit(){
+  const ds=L('docs');$('dup').hidden=!assets;
+  $('docs').innerHTML=ds.length?ds.map(d=>{const href=safeUrl(d.url)||(d.asset?'/_blob/'+d.asset:'');return `<div class="doc"><span class="ic">${d.asset&&/image/.test(d.mime||'')?'IMG':d.url?'LINK':'PDF'}</span><span style="flex:1"><b>${esc(d.name)}</b><small>${esc(d.kind||'Document')} · ${esc(nice(d.at))}${isS(d)?' · sample':''}</small><span class="row">${href?`<a class="lnk" href="${esc(href)}" target="_blank" rel="noopener">Open</a>`:''}${d.asset?`<button class="lnk" data-dprev="${esc(d.id)}">Preview</button>`:''}<select data-dkind="${esc(d.id)}" style="width:auto;font-size:12px;padding:2px 24px 2px 2px!important" aria-label="Type">${['Portfolio','Rate card','Contract','Other'].map(k=>`<option${k===d.kind?' selected':''}>${k}</option>`).join('')}</select><button class="lnk" data-del="docs:${esc(d.id)}" aria-label="Remove">×</button></span></span></div>`}).join(''):'<p class="empty">Upload your portfolio PDF to keep it one click away.</p>';
+  /* drafts */
+  const fs=L('drafts');if(!fs.find(x=>x.id===fSel))fSel=fs[0]?fs[0].id:'';const f=fs.find(x=>x.id===fSel);
+  $('ftabs').innerHTML=fs.map(x=>`<button data-fsel="${esc(x.id)}" aria-pressed="${x.id===fSel}">${esc(x.title)}</button>`).join('');
+  const fe=$('fed');if(!fe.contains(document.activeElement)){const ps=L('pitches'),pick=ps.find(x=>x.id===fe.dataset.for)||ps[0];
+    fe.innerHTML=!f?'<p class="empty">No drafts yet.</p>':`<div class="two"><div class="field"><label for="f-title">Name</label><input type="text" id="f-title" value="${esc(f.title)}"></div><div class="field"><label for="f-for">Fill in for</label><select id="f-for">${ps.map(x=>`<option value="${esc(x.id)}"${pick&&x.id===pick.id?' selected':''}>${esc(x.brand)}</option>`).join('')}</select></div></div>
+     <div class="field"><label for="f-subj">Subject</label><input type="text" id="f-subj" value="${esc(f.subject||'')}"></div><div class="field"><label for="f-body">Email</label><textarea id="f-body" style="min-height:190px">${esc(f.body||'')}</textarea><p class="hint">Use {brand}, {name}, {me}, {city} and {portfolio}. They fill in below.</p></div>
+     <p class="sub" style="margin:4px 0 8px">Ready to send to ${esc(pick?pick.brand:'a brand')}</p><div class="mail"><span class="subj">${esc(fill(f.subject,pick))}</span>${esc(fill(f.body,pick))}</div>
+     <div class="row" style="margin-top:12px"><button class="btn sm" id="fcopy">Copy email</button>${pick&&pick.email?`<a class="btn sec sm" style="text-decoration:none;display:inline-flex;align-items:center" href="mailto:${encodeURIComponent(pick.email)}?subject=${encodeURIComponent(fill(f.subject,pick))}&body=${encodeURIComponent(fill(f.body,pick))}">Open in my email</a>`:''}${ask?'<button class="btn sec sm" id="fai">Rewrite for this brand with Claude</button>':''}<button class="lnk" data-del="drafts:${esc(f.id)}">Delete draft</button></div>`;fe.dataset.for=pick?pick.id:''}
+  $('kdocs').textContent=L('docs').length;$('kdr').textContent=L('drafts').length;$('kes').textContent=L('estimates').filter(x=>x.status==='Draft'||x.status==='Sent').length;$('kco').textContent=L('contracts').length;
+  /* estimates */
+  const es=L('estimates');if(!es.find(x=>x.id===eSel))eSel=es[0]?es[0].id:'';
+  $('esel').innerHTML=es.map(x=>`<option value="${esc(x.id)}"${x.id===eSel?' selected':''}>${esc(x.client)} · ${esc(x.project||'')} · ${esc(x.status)}</option>`).join('');
+  const op=es.filter(x=>x.status==='Draft'||x.status==='Sent');$('eopen').textContent=op.length;$('eopenc').textContent=T('waiting on a yes')+' · '+money(op.reduce((a,x)=>a+etotal(x).tot,0));
+  $('esum').innerHTML=es.map(x=>`<div class="rrow"><span class="k">${esc(x.client)} <small style="opacity:.7">· ${esc(x.status)}</small></span><span class="v">${money(etotal(x).tot)}</span></div>`).join('');
+  const e=es.find(x=>x.id===eSel),eb=$('ebuild');if(eb.contains(document.activeElement)&&eb.dataset.for===eSel)return;eb.dataset.for=eSel;
+  if(!e){eb.innerHTML='<p class="empty">No estimates yet. Start one above.</p>';return}const tt=etotal(e);
+  eb.innerHTML=`<div class="two"><div class="field"><label>Client</label><input type="text" data-ef="client" value="${esc(e.client)}"></div><div class="field"><label>Project</label><input type="text" data-ef="project" value="${esc(e.project||'')}"></div><div class="field"><label>Date</label><input type="date" data-ef="date" value="${esc(e.date||'')}"></div><div class="field"><label>Valid until</label><input type="date" data-ef="valid" value="${esc(e.valid||'')}"></div><div class="field"><label>Status</label><select data-ef="status">${['Draft','Sent','Accepted','Declined'].map(k=>`<option${k===e.status?' selected':''}>${k}</option>`).join('')}</select></div></div>
+   <div class="scroll"><table class="eitems"><thead><tr><th>What</th><th class="num" style="width:80px">Qty</th><th class="num" style="width:120px">Rate</th><th class="num" style="width:120px">Amount</th><th style="width:30px"></th></tr></thead><tbody>${(e.items||[]).map((it,i)=>`<tr><td><input type="text" data-ei="${i}:d" value="${esc(it.d)}" aria-label="What"></td><td><input type="number" data-ei="${i}:q" value="${esc(it.q)}" step="any" style="text-align:right" aria-label="Qty"></td><td><input type="number" data-ei="${i}:r" value="${esc(it.r)}" step="any" style="text-align:right" aria-label="Rate"></td><td class="num">${money2((+it.q||0)*(+it.r||0))}</td><td><button class="lnk" data-eidel="${i}" aria-label="Remove line">×</button></td></tr>`).join('')}</tbody></table></div>
+   <div class="row" style="margin-top:8px"><button class="lnk" id="eline">+ Add a line</button><button class="lnk" data-eadd="Usage: web and social, 1 year|1|1500">+ Usage</button><button class="lnk" data-eadd="Retouching|20|25">+ Retouching</button><button class="lnk" data-eadd="Assistant day|1|350">+ Assistant</button><button class="lnk" data-eadd="Travel|1|0">+ Travel</button></div>
+   ${e.why?`<div class="why"><h3>\u2726 How WARM priced this</h3><p>${esc(e.why)}</p></div>`:''}
+   <div class="two" style="margin-top:10px"><div class="field"><label>Tax %</label><input type="number" data-ef="tax" value="${esc(e.tax||0)}" step="any"></div><div class="field"><label>Deposit %</label><input type="number" data-ef="deposit" value="${esc(e.deposit||0)}" step="any"></div></div>
+   <div class="field"><label>Notes and terms</label><textarea data-ef="notes">${esc(e.notes||'')}</textarea></div>
+   <div class="etot"><span>Subtotal</span><b>${money2(tt.sub)}</b>${+e.tax?`<span>Tax ${esc(e.tax)}%</span><b>${money2(tt.tax)}</b>`:''}<span class="g">Total</span><b class="g">${money2(tt.tot)}</b><span>Deposit ${esc(e.deposit||0)}%</span><b>${money2(tt.dep)}</b></div>
+   <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="lnk" data-del="estimates:${esc(e.id)}">Delete</button><button class="btn sec sm" id="ecopy">Copy as text</button><button class="btn sec sm" id="edl">Download PDF</button><button class="btn sec sm" id="econ">Make a contract</button>${e.status==='Accepted'?'<button class="btn sm" id="eproj">Turn into a project</button>':''}</div>`}
+function estText(e){const t=etotal(e),st=ST();return `ESTIMATE\n${st.studio||''}\n\nFor: ${e.client}\nProject: ${e.project||''}\nDate: ${nice(e.date)}   Valid until: ${nice(e.valid)}\n\n`+(e.items||[]).map(i=>`${i.d}  ${i.q} × ${money2(i.r)} = ${money2((+i.q||0)*(+i.r||0))}`).join('\n')+`\n\nSubtotal: ${money2(t.sub)}`+(+e.tax?`\nTax ${e.tax}%: ${money2(t.tax)}`:'')+`\nTotal: ${money2(t.tot)}\nDeposit ${e.deposit||0}%: ${money2(t.dep)}\n\n${e.notes||''}`}
+function estHTML(e){const t=etotal(e),st=ST(),r=x=>esc(x);return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Estimate · ${r(e.client)}</title><style>body{font-family:Georgia,serif;max-width:720px;margin:60px auto;color:#111;padding:0 24px}h1{font-weight:300;font-size:46px;margin:0 0 4px}small{color:#777;letter-spacing:.15em;text-transform:uppercase;font:600 11px Helvetica,Arial,sans-serif}table{width:100%;border-collapse:collapse;margin:28px 0;font:14px Helvetica,Arial,sans-serif}td,th{padding:10px 6px;border-bottom:1px solid #e4e4e4;text-align:left}td.n,th.n{text-align:right}.t{font:14px Helvetica,Arial,sans-serif;max-width:300px;margin-left:auto}.t div{display:flex;justify-content:space-between;padding:4px 0}.g{font-size:20px;border-top:1px solid #111;padding-top:8px!important}p{font:14px/1.6 Helvetica,Arial,sans-serif;color:#444}</style></head><body><small>${r(st.studio||'')}</small><h1>Estimate</h1><p>For <b>${r(e.client)}</b> · ${r(e.project||'')}<br>${r(nice(e.date))} · valid until ${r(nice(e.valid))}</p><table><tr><th>What</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr>${(e.items||[]).map(i=>`<tr><td>${r(i.d)}</td><td class="n">${r(i.q)}</td><td class="n">${r(money2(i.r))}</td><td class="n">${r(money2((+i.q||0)*(+i.r||0)))}</td></tr>`).join('')}</table><div class="t"><div><span>Subtotal</span><span>${r(money2(t.sub))}</span></div>${+e.tax?`<div><span>Tax ${r(e.tax)}%</span><span>${r(money2(t.tax))}</span></div>`:''}<div class="g"><span>Total</span><span>${r(money2(t.tot))}</span></div><div><span>Deposit ${r(e.deposit||0)}%</span><span>${r(money2(t.dep))}</span></div></div><p>${r(e.notes||'').replace(/\n/g,'<br>')}</p></body></html>`}
+const curEst=()=>L('estimates').find(x=>x.id===eSel);
+function putEst(patch){const e=curEst();if(e)put('estimates',{...e,...patch})}
+
+
+/* ---------- contracts ---------- */
+let cSel='';
+const CL={usage:['Usage and licence','The client may use the final images for: {usage}. Any other use, or use after this period, needs a new licence. Copyright stays with the photographer.'],
+ cancel:['Cancellation','The deposit holds the date and is non-refundable. If the client cancels less than {cancel} days before the shoot, 100% of the creative fee is due.'],
+ weather:['Weather and rescheduling','If weather or illness makes the shoot impossible, both sides will agree a new date within 60 days. The deposit moves to the new date.'],
+ revisions:['Revisions','{revisions} round(s) of retouching revisions are included. Further rounds are billed at the hourly retouching rate.'],
+ raw:['Raw files','Unedited raw files are not included and are not delivered.'],
+ credit:['Credit','When the images are published editorially or online, the client will credit {studio} where possible.'],
+ portfolio:['Portfolio use','{studio} may use the images in its portfolio, website and social media after the client\u2019s launch date.'],
+ late:['Late payment','The balance is due within 14 days of delivery. Late payments may incur a fee of 1.5% per month.']};
+function cText(c){if((c.mode||'simple')==='simple')c={...c,deposit:50,delivery:21,revisions:1,cancel:14,deliver:c.deliver||'Final edited images by online gallery',usage:c.usage||'Web and social, 1 year',clauses:Object.fromEntries(Object.keys(CL).map(k=>[k,true]))};const st=ST(),f=x=>String(x).replace(/\{usage\}/g,c.usage||'').replace(/\{cancel\}/g,c.cancel||14).replace(/\{revisions\}/g,c.revisions||1).replace(/\{studio\}/g,st.studio||'the photographer');
+  const dep=(+c.fee||0)*(+c.deposit||0)/100,cl=Object.keys(CL).filter(k=>(c.clauses||{})[k]);
+  return {title:'Photography Services Agreement',parts:[
+   ['The parties',`This agreement is between ${st.studio||'the photographer'}${st.city?', based in '+st.city:''} ("the photographer") and ${c.client||'the client'}${c.contact?', represented by '+c.contact:''} ("the client").`],
+   ['The work',`Project: ${c.project||''}. Shoot date: ${c.shoot?nice(c.shoot)+' '+toDate(c.shoot).getFullYear():'to be agreed'}. Location: ${c.place||'to be agreed'}.`],
+   ['Deliverables',`${c.deliver||''}. Delivery within ${c.delivery||21} days of the shoot.`],
+   ['Fee and payment',`Total fee: ${money2(c.fee)}. A deposit of ${c.deposit||0}% (${money2(dep)}) is due on signing to hold the date. The balance of ${money2((+c.fee||0)-dep)} is due on delivery.`],
+   ...cl.map(k=>[CL[k][0],f(CL[k][1])]),
+   ['Signatures',`Photographer: ______________________   Date: ________\n\nClient: ______________________   Date: ________`]]}}
+function cHTML(c){const t=cText(c),st=ST(),r=x=>esc(x).replace(/\n/g,'<br>');return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Contract · ${r(c.client)}</title><style>body{font-family:Georgia,serif;max-width:720px;margin:60px auto;color:#111;padding:0 24px;line-height:1.6}h1{font-weight:300;font-size:40px;margin:0 0 4px}small{color:#8a7350;letter-spacing:.15em;text-transform:uppercase;font:600 11px Helvetica,Arial,sans-serif}h2{font:600 12px Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a7350;margin:26px 0 6px}p{font:14px/1.65 Helvetica,Arial,sans-serif;color:#222;margin:0}</style></head><body><small>${r(st.studio||'')}</small><h1>${r(t.title)}</h1>${t.parts.map((p,i)=>`<h2>${i+1}. ${r(p[0])}</h2><p>${r(p[1])}</p>`).join('')}</body></html>`}
+function cPlain(c){const t=cText(c);return t.title.toUpperCase()+'\n\n'+t.parts.map((p,i)=>`${i+1}. ${p[0]}\n${p[1]}`).join('\n\n')}
+const curCon=()=>L('contracts').find(x=>x.id===cSel);
+function putCon(p){const c=curCon();if(c){$('cbuild').dataset.for='';put('contracts',{...c,...p})}}
+function newContract(from){const e=from||{},t=from?etotal(from):{tot:0},id=uid();adopt('contracts');cSel=id;const u=(e.items||[]).find(i=>/usage/i.test(i.d));
+  put('contracts',{id,from:e.id||'',client:e.client||'New client',contact:'',email:'',project:e.project||'',shoot:'',place:'',deliver:(e.items||[]).filter(i=>/retouch|image/i.test(i.d)).map(i=>i.d).join(', ')||'Final edited images by online gallery',delivery:21,usage:u?u.d.replace(/^usage:\s*/i,''):'Web and social, 1 year',fee:Math.round(t.tot),deposit:e.deposit||50,revisions:1,cancel:14,status:'Draft',clauses:{usage:true,cancel:true,revisions:true,credit:true,portfolio:true,weather:true,late:true,raw:true}});location.hash='est';setTimeout(()=>{const b=$('cbuild');b&&b.scrollIntoView({behavior:'smooth'})},120)}
+function rCon(){$('tprice').innerHTML=teachList('pricing');const cs=L('contracts');if(!cs.find(x=>x.id===cSel))cSel=cs[0]?cs[0].id:'';
+  $('csel').innerHTML=cs.map(x=>`<option value="${esc(x.id)}"${x.id===cSel?' selected':''}>${esc(x.client)} · ${esc(x.project||'')} · ${esc(x.status)}</option>`).join('');
+  const c=curCon(),cb=$('cbuild');if(cb.contains(document.activeElement)&&cb.dataset.for===cSel)return;cb.dataset.for=cSel;
+  if(!c){cb.innerHTML='<p class="empty">No contracts yet. Start one, or press Make a contract on an estimate.</p>';return}
+  const fi=(k,l,t='text',x='')=>`<div class="field"><label>${l}</label><input type="${t}" data-cf="${k}" value="${esc(c[k]??'')}" ${x}></div>`,t=cText(c);
+  const simple=(c.mode||'simple')==='simple';
+  cb.innerHTML=`<div class="ccy" style="margin-bottom:16px"><button data-cmode="simple" aria-pressed="${simple}">Standard agreement</button><button data-cmode="custom" aria-pressed="${!simple}">Customize everything</button></div><p class="hint" style="margin:-6px 0 14px">${simple?'Just the basics. Every standard clause is included with common terms: 50% deposit, 21-day delivery, 1 revision round, 14-day cancellation.':'Change every term and pick exactly which clauses go in.'}</p><div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)"><div>
+   ${simple?`<div class="two">${fi('client','Client')}${fi('contact','Contact name')}${fi('project','Project')}${fi('shoot','Shoot date','date')}${fi('fee','Total fee','number','step="any"')}</div>`:`<div class="two">${fi('client','Client')}${fi('contact','Contact name')}${fi('project','Project')}${fi('shoot','Shoot date','date')}${fi('place','Location')}${fi('fee','Total fee','number','step="any"')}${fi('deposit','Deposit %','number','step="any"')}${fi('delivery','Delivery (days after shoot)','number')}${fi('revisions','Revision rounds','number')}${fi('cancel','Late cancellation (days)','number')}</div>
+   <div class="field"><label>Deliverables</label><textarea data-cf="deliver">${esc(c.deliver||'')}</textarea></div>${fi('usage','Usage and licence')}
+   <div class="field"><label>Clauses</label><div class="row">${Object.keys(CL).map(k=>`<label class="chipb" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-cc="${k}" ${(c.clauses||{})[k]?'checked':''}>${esc(CL[k][0])}</label>`).join('')}</div></div>
+   `}<div class="two">${`<div class="field"><label>Status</label><select data-cf="status">${['Draft','Sent','Signed'].map(k=>`<option${k===c.status?' selected':''}>${k}</option>`).join('')}</select></div>`}</div></div>
+   <div><div class="mail" style="max-height:620px;overflow:auto;white-space:normal"><span class="subj" style="font-family:var(--serif);font-weight:var(--hw);font-size:24px">${esc(t.title)}</span>${t.parts.map((p,i)=>`<p style="margin:12px 0 2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700">${i+1}. ${esc(p[0])}</p><p style="margin:0;white-space:pre-line">${esc(p[1])}</p>`).join('')}</div>
+   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="lnk" data-del="contracts:${esc(c.id)}">Delete</button><button class="btn sec sm" id="ccopy">Copy</button><button class="btn sec sm" id="cdl">Download PDF</button>${ask?'<button class="btn sm" id="cai">Check it with WARM</button>':''}</div><div id="cnote"></div></div></div>`}
+
+
+/* ---------- PDF export ---------- */
+let pdfLib=null;
+function loadPDF(){if(pdfLib)return pdfLib;pdfLib=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/jspdf.umd.min.js';sc.onload=()=>ok(window.jspdf.jsPDF);sc.onerror=()=>{pdfLib=null;no()};document.head.appendChild(sc)});return pdfLib}
+const PLAIN=x=>String(x??'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/\u00A0|\u202F/g,' ').replace(/\u2212/g,'-').replace(/[^\x00-\xFF€]/g,'');
+async function makePDF(kind,o){const JS=await loadPDF(),doc=new JS({unit:'pt',format:'letter'}),W=612,M=60,TW=W-M*2,TAN=[175,149,111],INK=[17,17,17],MUT=[94,90,82],LINE=[228,228,228],st=ST();let y=70;
+  const page=()=>{if(y>720){doc.addPage();y=70}};
+  const txt=(t,{size=10.5,font='helvetica',style='normal',color=INK,gap=4,w=TW,x=M,align}={})=>{doc.setFont(font,style);doc.setFontSize(size);doc.setTextColor(...color);for(const ln of doc.splitTextToSize(PLAIN(t),w)){page();doc.text(ln,align==='right'?x+w:x,y,align?{align}:undefined);y+=size*1.35}y+=gap};
+  const rule=(c=LINE,wd=.6)=>{doc.setDrawColor(...c);doc.setLineWidth(wd);doc.line(M,y,W-M,y);y+=14};
+  txt((st.studio||'').toUpperCase(),{size:8.5,style:'bold',color:TAN,gap:6});
+  y+=24;  txt(kind==='est'?'Estimate':cText(o).title,{size:34,font:'times',gap:8});
+  if(kind==='est'){const t=etotal(o);
+    txt(`For ${o.client}${o.project?'  ·  '+o.project:''}`.replace('·','-'),{size:11,gap:2});
+    txt(`Date ${nice(o.date)}   -   Valid until ${nice(o.valid)}`,{size:9.5,color:MUT,gap:16});
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...TAN);doc.text('WHAT',M,y);doc.text('QTY',M+TW*.62,y,{align:'right'});doc.text('RATE',M+TW*.8,y,{align:'right'});doc.text('AMOUNT',W-M,y,{align:'right'});y+=8;rule(INK,.8);
+    for(const i of o.items||[]){const ls=doc.splitTextToSize(PLAIN(i.d),TW*.55);page();doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(...INK);ls.forEach((l,k)=>doc.text(l,M,y+k*14));doc.text(String(i.q),M+TW*.62,y,{align:'right'});doc.text(PLAIN(money2(i.r)),M+TW*.8,y,{align:'right'});doc.text(PLAIN(money2((+i.q||0)*(+i.r||0))),W-M,y,{align:'right'});y+=ls.length*14+6;rule()}
+    const row=(k,v,big)=>{page();doc.setFont(big?'times':'helvetica',big?'normal':'normal');doc.setFontSize(big?20:10.5);doc.setTextColor(...INK);doc.text(PLAIN(k),W-M-200,y);doc.text(PLAIN(v),W-M,y,{align:'right'});y+=big?26:17};
+    y+=4;row('Subtotal',money2(t.sub));if(+o.tax)row(`Tax ${o.tax}%`,money2(t.tax));doc.setDrawColor(...INK);doc.line(W-M-200,y-8,W-M,y-8);y+=8;row('Total',money2(t.tot),true);row(`Deposit ${o.deposit||0}%`,money2(t.dep));y+=14;
+    if(o.notes){txt('NOTES AND TERMS',{size:8,style:'bold',color:TAN,gap:2});txt(o.notes,{size:10,color:MUT})}}
+  else{const t=cText(o);t.parts.forEach((p,i)=>{if(i===t.parts.length-1&&y>640){doc.addPage();y=70}y+=4;txt(`${i+1}. ${p[0]}`.toUpperCase(),{size:8.5,style:'bold',color:TAN,gap:2});txt(p[1],{size:10.5,gap:6})})}
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text(PLAIN((st.studio||'')+(st.city?'  -  '+st.city:'')),M,760);doc.text(`${i} / ${n}`,W-M,760,{align:'right'})}
+  return doc.output('blob')}
+async function savePDF(kind,o){const name=(kind==='est'?'Estimate-':'Contract-')+String(o.client||'client').replace(/\W+/g,'-')+'.pdf';
+  try{const blob=await makePDF(kind,o);if(dls){await dls.save({filename:name,data:blob});return}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){if(e&&e.code)return;toast('Could not make the PDF')}}
+
+/* ---------- Claude suggestions ---------- */
+function tips(v){const t=today(),act=x=>x.stage!=='Booked'&&x.stage!=='Not now',P=L('pitches'),J=L('projects'),I=L('income'),X=L('expenses'),G=L('goals'),O=L('posts'),out=[];
+  const late=P.filter(x=>x.next&&x.next<t&&act(x)),unpaid=I.filter(x=>x.status!=='Paid'),owed=unpaid.reduce((a,x)=>a+(+x.amt||0),0);
+  const delivered=J.filter(x=>x.stage==='Delivered'),noNext=J.filter(x=>x.stage!=='Paid'&&!x.next),inq=J.filter(x=>x.stage==='Inquiry');
+  const ev=events(),a=mon0(t),hrs=[...Array(7)].map((_,i)=>ev.filter(e=>e.d===addDays(a,i)&&e.tm).reduce((s,e)=>s+((e.en||e.tm)-e.tm)/36e5,0));
+  const add=(title,why)=>out.push({title,why});
+  if(v==='today'){if(late.length)add(`Start with ${late[0].brand}`,`A ${diff(late[0].next,t)}-day-late follow-up is the cheapest win on your list. Two lines and a recent image is enough.`);
+    if(owed)add(`Collect ${money(owed)}`,`${unpaid.length} invoice${unpaid.length>1?'s are':' is'} still open. A friendly reminder now usually lands before the holidays.`);
+    const wd=['Mon','Tue','Wed','Thu','Fri'].map((d,i)=>[d,hrs[i]]).sort((x,y)=>x[1]-y[1])[0];add(`Protect ${wd[0]} for editing`,`It\u2019s your lightest weekday (${Math.round(wd[1])} h booked). Block it before calls fill it.`)}
+  if(v==='calendar'){const free=[...Array(14)].map((_,i)=>addDays(t,i)).filter(d=>!ev.some(e=>e.d===d)&&toDate(d).getDay()%6);if(free.length)add(`${free.length} empty weekdays ahead`,`${free.slice(0,3).map(nice).join(', ')} are open. Use one for a pitch day and one for admin.`);
+    const sh=J.filter(p=>p.shoot&&p.shoot>=t&&!p.due);if(sh.length)add('Add delivery dates',`${sh.map(p=>p.client).join(', ')} ${sh.length>1?'have':'has'} a shoot but no delivery date. Clients relax when they know when.`);
+    add('Batch your calls',`Grouping calls on one or two afternoons keeps whole days free for shooting and editing.`)}
+  if(v==='projects'){if(delivered.length)add(`Invoice ${delivered[0].client}`,`The gallery is delivered. Sending the balance invoice today keeps cash moving.`);
+    if(inq.length)add(`Quote ${inq[0].client} this week`,`Inquiries cool off fast. A clear quote with two options (with and without travel) converts better.`);
+    if(noNext.length)add('Give every job a next step',`${noNext.map(p=>p.client).join(', ')} ${noNext.length>1?'have':'has'} no next step, so it\u2019s easy to forget.`);
+    else add('Raise one fee',`Your average fee is ${money(J.reduce((a,p)=>a+(+p.fee||0),0)/Math.max(1,J.length))}. Try 15% more on the next inquiry.`)}
+  if(v==='pitches'){if(late.length)add(`${late.length} follow-up${late.length>1?'s':''} overdue`,`${late.map(x=>x.brand).join(', ')}. Send a short note with one new image, not the whole portfolio.`);
+    const tp=P.filter(x=>x.type==='warm'&&x.stage==='To pitch');if(tp.length)add(`Pitch ${tp[0].brand}`,`A warm contact who hasn\u2019t heard from you yet. Warm pitches reply far more often than cold.`);
+    const cold=P.filter(x=>x.type==='cold'&&!x.email);if(cold.length)add('Find the right person',`${cold.map(x=>x.brand).join(', ')} ${cold.length>1?'have':'has'} no contact yet. Look for the brand or creative lead, not the info@ address.`)}
+  if(v==='money'){const un=X.filter(x=>!x.cat);if(un.length)add(`Sort ${un.length} expense${un.length>1?'s':''}`,`Uncategorized expenses are the ones missed at tax time. Use Sort with Claude, then check.`);
+    const nr=X.filter(x=>!safeUrl(x.receipt)&&!x.receiptAsset);if(nr.length)add(`${nr.length} receipts missing`,`Find them now while they\u2019re recent: email confirmations usually have a PDF.`);
+    const sm=L('subs').reduce((a,x)=>a+(+x.amt||0)/(x.every==='year'?12:1),0);add(`Review ${money(sm)} a month in tools`,`Cancel anything you didn\u2019t open last month, and switch the rest to yearly plans if they offer a discount.`)}
+  if(v==='goals'){const dg=G.find(g=>g.col==='doing');if(dg){const nx=(dg.steps||[]).find(s=>!s.d);if(nx)add(`Next: ${nx.t}`,`It\u2019s the one open step on "${dg.title}". Give it 30 minutes this week.`)}
+    const em=G.find(g=>!(g.steps||[]).length);if(em)add(`Break down "${em.title}"`,`A goal with no steps stays a wish. Add one step small enough to do in an hour.`);
+    add('Pick one goal for January',`Move one goal from Someday to Next up so the new year starts with a direction.`)}
+  if(v==='social'){const lp=O.filter(p=>p.posted&&p.date).map(p=>p.date).sort().at(-1),pl=O.filter(p=>!p.posted);if(lp)add(`Last post was ${diff(lp,t)} days ago`,`Posting two to three times a week keeps you in front of brands you\u2019re pitching.`);
+    if(pl.length)add('Lead with the work you want',`Your next planned post is "${(pl.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'))[0].cap||'a post')}". Put a campaign image first, behind the scenes second.`);
+    add('Tag the brands you pitch',`When a post fits a brand on your pitch list, tag them. It\u2019s a soft follow-up.`)}
+  if(v==='est'){const es=L('estimates'),dr=es.filter(x=>x.status==='Draft'),cs=L('contracts');if(dr.length)add(`Send the ${dr[0].client} estimate`,`It\u2019s ready at ${money(etotal(dr[0]).tot)}. Sending it within 48 hours of the call keeps the momentum.`);if(!es.some(e=>(e.items||[]).some(i=>/usage/i.test(i.d))))add('Price usage separately','A separate usage line makes your fee easier to defend and to grow.');const nc=es.filter(e=>e.status==='Accepted'&&!cs.some(c=>c.from===e.id));if(nc.length)add(`Contract for ${nc[0].client}`,'The estimate is accepted. Send the contract and deposit invoice together.');else add('Never shoot without a signed contract','Even for friends and small jobs: it protects the date, the deposit and your usage rights.')}
+  if(v==='kit'){const es=L('estimates');const pf=L('docs').find(d=>d.kind==='Portfolio');add(pf&&!isS(pf)?'Refresh the portfolio each season':'Upload your portfolio','Lead with the 12 images closest to the work you want next, not your whole archive.');add('Make one draft per stage','A first pitch, a follow-up and a thank-you note cover almost every email you send.')}
+  if(v==='rules'){const rs=L('rules');if(!rs.some(r=>/financ/i.test(r.title)))add('Add a money day','One fixed day a week for invoices and receipts stops tax season from piling up.');const dd=[0,1,2,3,4,5,6].filter(i=>!rs.some(r=>r.kind==='weekly'&&(r.days||[]).includes(i))&&i%6);if(dd.length)add(`${WDL[dd[0]]} has no rule`,`Give it a theme, like shooting, editing or admin, so each day has one job.`);add('Write down your booking rules','Deposits, revisions and delivery times as rules make it easier to say no kindly.')}
+  if(v==='setup'){const done=new Set(S.setup.filter(x=>x.done).map(x=>x.id)),nx=SETUP.filter(x=>!done.has(x.id));nx.slice(0,2).forEach(x=>add(x.t,x.d));add('Clear the sample content','When you\u2019re ready, clear Maya\u2019s made-up content in Settings and add your own.')}
+  return out.slice(0,3)}
+function rSugg(){for(const el of document.querySelectorAll('[data-sugg]')){const v=el.dataset.sugg,ai=(S.settings.ai||{})[v],list=ai&&ai.items&&ai.items.length?ai.items:tips(v);
+  el.innerHTML=`<div class="sh"><div><h2><span class="spark">✦</span>WARM <em>suggestions</em></h2><p class="sub" style="margin:4px 0 0">${ai?'Written by WARM on '+esc(nice(ai.at)):'Based on what\u2019s in this tab right now'}</p></div>${ask?`<button class="btn sec sm" data-sgo="${v}">${ai?'Refresh':'Ask WARM for fresh ideas'}</button>`:''}</div><ol>${list.map((x,i)=>`<li><span class="n">${p2(i+1)}</span><b>${esc(x.title)}</b><span>${esc(x.why)}</span></li>`).join('')}</ol>`}}
+async function askSugg(v){if(!ask)return;const el=document.querySelector(`[data-sugg="${v}"] [data-sgo]`);if(el){el.disabled=true;el.textContent='Thinking…'}
+  const ctx={view:v,today:today(),projects:L('projects').map(({client,name,stage,shoot,due,fee,next})=>({client,name,stage,shoot,due,fee,next})),pitches:L('pitches').map(({brand,type,stage,next,last,notes})=>({brand,type,stage,next,last,notes})),income:L('income').map(({date,client,amt,status})=>({date,client,amt,status})),expenses:L('expenses').map(({date,merchant,amt,cat})=>({date,merchant,amt,cat:cat||'none'})),subscriptions:L('subs').map(({name,amt,every})=>({name,amt,every})),goals:L('goals').map(({title,col,steps})=>({title,col,steps})),posts:L('posts').map(({cap,date,posted})=>({cap,date,posted})),rules:L('rules').map(r=>({title:r.title,when:ruleWhen(r),what:r.what})),basedIn:ST().city||'',currency:LOC.cur};
+  try{const r=await ask.json(`You are a business coach for a freelance photographer in Warm Collective. Follow Séréna\u2019s Warm Collective method: ${JSON.stringify(COLL.teach)}. Look at their dashboard data and give exactly 3 specific, practical suggestions to grow or simplify their business, focused on the "${v}" part of the dashboard. Use their real names, numbers and dates, and respect their rules. Write in ${({en:'English',fr:'French',es:'Spanish'})[LOC.lang]||'English'}. Each: a short title (max 7 words) and one or two plain sentences why. Answer only JSON: {"items":[{"title":"","why":""}]}. Data: ${JSON.stringify(ctx)}`,{modelTier:'default'});
+    const items=((r&&r.items)||[]).filter(x=>x&&x.title).slice(0,3).map(x=>({title:String(x.title),why:String(x.why||'')}));if(items.length)putSet({ai:{...(S.settings.ai||{}),[v]:{items,at:today()}}});else toast('No suggestions came back')}catch(e){toast(e&&e.code==='not_granted'?'Allow Claude when asked':'Could not reach Claude right now');rSugg()}}
+
+/* ---------- language ---------- */
+const DICT={"Today": ["Aujourd’hui", "Hoy"], "Calendar": ["Calendrier", "Calendario"], "Projects": ["Projets", "Proyectos"], "Pitches": ["Prospection", "Propuestas"], "Finances": ["Finances", "Finanzas"], "Goals": ["Objectifs", "Metas"], "Social": ["Réseaux", "Redes"], "Toolkit": ["Boîte à outils", "Herramientas"], "Rules": ["Règles", "Reglas"], "Setup": ["Réglages", "Configuración"], "Edit layout": ["Modifier la mise en page", "Editar diseño"], "To do": ["À faire", "Por hacer"], "today": ["aujourd’hui", "hoy"], "The week": ["La semaine", "La semana"], "at a glance": ["en un coup d’œil", "de un vistazo"], "Follow-ups": ["Relances", "Seguimientos"], "due": ["à faire", "pendientes"], "Coming": ["À", "Lo que"], "up": ["venir", "viene"], "Pitch": ["Pitch", "Propuesta"], "pipeline": ["prospection", "propuestas"], "Six": ["Six", "Seis"], "months": ["mois", "meses"], "Goals in": ["Objectifs en", "Metas en"], "motion": ["mouvement", "marcha"], "Income and expenses": ["Revenus et dépenses", "Ingresos y gastos"], "Income": ["Revenus", "Ingresos"], "Expenses": ["Dépenses", "Gastos"], "things on your calendar": ["choses à l’agenda", "cosas en tu calendario"], "This month": ["Ce mois-ci", "Este mes"], "earned after business expenses": ["gagné après dépenses pro", "ganado después de gastos"], "Business expenses": ["Dépenses pro", "Gastos del negocio"], "To collect": ["À encaisser", "Por cobrar"], "Set aside for taxes": ["À mettre de côté pour les impôts", "Reservar para impuestos"], "Add": ["Ajouter", "Añadir"], "Tomorrow": ["Demain", "Mañana"], "Done": ["Fait", "Hecho"], "Edit": ["Modifier", "Editar"], "Save": ["Enregistrer", "Guardar"], "Cancel": ["Annuler", "Cancelar"], "Add something for today": ["Ajouter quelque chose pour aujourd’hui", "Añade algo para hoy"], "From your pitch tracker": ["De ton suivi de prospection", "De tu seguimiento de propuestas"], "Shoots and deliveries in the next three weeks": ["Shootings et livraisons des trois prochaines semaines", "Sesiones y entregas de las próximas tres semanas"], "Steps done on what you’re building": ["Étapes faites sur tes projets de fond", "Pasos hechos en lo que construyes"], "Active projects": ["Projets en cours", "Proyectos activos"], "Where things": ["Où en sont", "Cómo van"], "stand": ["les choses", "las cosas"], "New project": ["Nouveau projet", "Nuevo proyecto"], "Active": ["En cours", "Activos"], "All": ["Toutes", "Todas"], "Update where I'm at": ["Mettre à jour", "Actualizar"], "Next:": ["Ensuite :", "Siguiente:"], "Shoot": ["Shooting", "Sesión"], "Due": ["Échéance", "Entrega"], "Fee": ["Tarif", "Tarifa"], "Projects by stage": ["Projets par étape", "Proyectos por etapa"], "Booked and not paid yet": ["Réservé, pas encore payé", "Reservado y aún sin pagar"], "Warm": ["Chaud", "Cálido"], "Cold": ["Froid", "Frío"], "Board": ["Tableau", "Tablero"], "List": ["Liste", "Lista"], "Check my inbox": ["Vérifier ma boîte mail", "Revisar mi correo"], "Add a brand": ["Ajouter une marque", "Añadir una marca"], "The": ["Le", "El"], "funnel": ["entonnoir", "embudo"], "Next two": ["Les deux prochaines", "Las próximas dos"], "weeks": ["semaines", "semanas"], "Follow-ups due": ["Relances à faire", "Seguimientos pendientes"], "Warm contacts": ["Contacts chauds", "Contactos cálidos"], "Talking or booked": ["En discussion ou réservé", "En conversación o reservado"], "Reply rate": ["Taux de réponse", "Tasa de respuesta"], "To pitch": ["À contacter", "Por contactar"], "Pitched": ["Contacté", "Contactado"], "Talking": ["En discussion", "En conversación"], "Booked": ["Réservé", "Reservado"], "Not now": ["Pas maintenant", "Ahora no"], "Business": ["Pro", "Negocio"], "Life": ["Perso", "Personal"], "Subscriptions": ["Abonnements", "Suscripciones"], "Receipts": ["Reçus", "Recibos"], "By tax": ["Par catégorie", "Por categoría"], "category": ["fiscale", "fiscal"], "Download CSV": ["Télécharger le CSV", "Descargar CSV"], "Long-term goals": ["Objectifs à long terme", "Metas a largo plazo"], "Slowly,": ["Doucement,", "Despacio,"], "on purpose": ["mais sûrement", "con intención"], "New goal": ["Nouvel objectif", "Nueva meta"], "Someday": ["Un jour", "Algún día"], "Next up": ["Ensuite", "Siguiente"], "Working on it": ["En cours", "En marcha"], "Plan": ["Planifier", "Planificar"], "Preview": ["Aperçu", "Vista previa"], "Up": ["À", "Lo"], "next": ["venir", "próximo"], "Planned posts": ["Posts prévus", "Publicaciones previstas"], "How you run things": ["Ta façon de travailler", "Cómo trabajas"], "Your": ["Tes", "Tus"], "rules": ["règles", "reglas"], "New rule": ["Nouvelle règle", "Nueva regla"], "Every": ["Chaque", "Cada"], "week": ["semaine", "semana"], "Ideas": ["Idées", "Ideas"], "Settings": ["Paramètres", "Ajustes"], "First name": ["Prénom", "Nombre"], "Studio name": ["Nom du studio", "Nombre del estudio"], "Based in": ["Basé·e à", "Con base en"], "Time zone": ["Fuseau horaire", "Zona horaria"], "Language": ["Langue", "Idioma"], "Currency": ["Devise", "Moneda"], "suggestions": ["WARM", "WARM"], "Refresh": ["Actualiser", "Actualizar"], "Based on what’s in this tab right now": ["D’après ce qu’il y a dans cet onglet", "Según lo que hay en esta pestaña"], "A free day": ["Journée libre", "Día libre"], "No repeating rule today.": ["Aucune règle aujourd’hui.", "Ninguna regla hoy."], "against your plan": ["par rapport au budget", "frente a tu plan"], "Portfolio": ["Portfolio", "Portafolio"], "drafts": ["modèles", "borradores"], "Estimates": ["Devis", "Presupuestos"], "New estimate": ["Nouveau devis", "Nuevo presupuesto"], "Talk to type": ["Dicter", "Dictar"], "Listening… tap to stop": ["J’écoute… touche pour arrêter", "Escuchando… toca para parar"], "waiting on a yes": ["en attente d’un oui", "esperando un sí"], "Nothing to undo": ["Rien à annuler", "Nada que deshacer"], "Undone": ["Annulé", "Deshecho"], "WARM": ["Les suggestions", "Sugerencias"], "Ask WARM for fresh ideas": ["Demander de nouvelles idées à WARM", "Pedir nuevas ideas a WARM"], "Contract": ["Générateur de", "Generador de"], "generator": ["contrats", "contratos"], "New contract": ["Nouveau contrat", "Nuevo contrato"], "Make a contract": ["Créer un contrat", "Crear contrato"], "Estimate": ["Devis", "Presupuesto"], "builder": ["", ""], "Hold to talk": ["Maintenir pour parler", "Mantén para hablar"], "Listening…": ["J’écoute…", "Escuchando…"], "Build my estimate": ["Créer mon devis", "Crear mi presupuesto"], "Building…": ["Création…", "Creando…"], "Tell me about the": ["Parle-moi du", "Cuéntame sobre el"], "project": ["projet", "proyecto"], "Let go when you’re done.": ["Relâche quand tu as fini.", "Suelta cuando termines."], "Standard agreement": ["Contrat standard", "Contrato estándar"], "Customize everything": ["Tout personnaliser", "Personalizar todo"]};
+const T=x=>{const r=DICT[x];return r&&LOC.lang!=='en'?(LOC.lang==='fr'?r[0]:r[1]):x};
+const ORIG=new WeakMap();
+function translateDom(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentNode.nodeName)?2:1});let n;
+  while((n=w.nextNode())){let o=ORIG.get(n);if(o==null){o=n.nodeValue;}const k=o.trim();if(!k)continue;const tr=T(k);if(tr!==k||ORIG.has(n)){if(!ORIG.has(n))ORIG.set(n,o);n.nodeValue=o.replace(k,tr)}}
+  for(const el of document.querySelectorAll('[placeholder]')){if(!el.dataset.ph)el.dataset.ph=el.placeholder;el.placeholder=T(el.dataset.ph)}}
+/* ---------- routing ---------- */
+const VIEWS=['today','calendar','projects','pitches','money','goals','social','est','kit','rules','setup'];
+function show(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'today';for(const v of VIEWS)$('v-'+v).hidden=v!==view;document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));render()}
+addEventListener('hashchange',show);
+
+/* ---------- dialogs ---------- */
+function openDlg(html,onSave){const f=$('dform');f.innerHTML=html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn sec" value="cancel" formnovalidate>Cancel</button><button class="btn" value="ok">Save</button></div>`;$('dlg').showModal();f.onsubmit=e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();if(onSave(new FormData(f))!==false)$('dlg').close()}}
+const fld=(n,l,v='',type='text',extra='')=>`<div class="field"><label for="d-${n}">${l}</label><input type="${type}" id="d-${n}" name="${n}" value="${esc(v)}" ${extra}></div>`;
+const sel=(n,l,opts,v)=>`<div class="field"><label for="d-${n}">${l}</label><select id="d-${n}" name="${n}">${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+function editProject(p){p=p||{id:uid(),stage:'Inquiry'};openDlg(`<h2>${p.client?'Edit project':'New project'}</h2><div class="two">${fld('client','Client',p.client)}${fld('name','Project',p.name)}</div><div class="two">${sel('stage','Stage',STAGES,p.stage)}${fld('fee','Fee',p.fee||'','number','step="1"')}</div><div class="two">${fld('shoot','Shoot date',p.shoot||'','date')}${fld('due','Delivery due',p.due||'','date')}</div>${fld('next','Next step',p.next||'')}`+(p.client?`<button type="button" class="lnk" id="pdel">Delete project</button>`:''),fd=>{const o={...p,...Object.fromEntries(fd)};if(!o.client)return false;o.fee=+o.fee||0;put('projects',o)});const d=$('pdel');if(d)d.onclick=()=>{del('projects',p.id);$('dlg').close()}}
+function editPitch(x){x=x||{id:uid(),type:pT==='cold'?'cold':'warm',stage:'To pitch'};openDlg(`<h2>${x.brand?'Edit brand':'Add a brand'}</h2><div class="two">${fld('brand','Brand',x.brand)}${sel('type','Warm or cold',['warm','cold'],x.type)}</div><div class="two">${fld('contact','Contact',x.contact||'')}${fld('email','Email',x.email||'','email')}</div><div class="two">${sel('stage','Stage',PSTAGE,x.stage)}${fld('next','Next follow-up',x.next||'','date')}</div><div class="field"><label for="d-notes">Notes</label><textarea id="d-notes" name="notes">${esc(x.notes||'')}</textarea></div>`+(x.brand?`<button type="button" class="lnk" id="qdel">Delete brand</button>`:''),fd=>{const o={...x,...Object.fromEntries(fd)};if(!o.brand)return false;put('pitches',o)});const d=$('qdel');if(d)d.onclick=()=>{del('pitches',x.id);$('dlg').close()}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ig]');
+  if(!e.target.closest('#pop,#wheel'))$('pop').hidden=true;
+  if(!b)return;const d=b.dataset;
+  if(b.id==='wheel'){$('pop').hidden=!$('pop').hidden;return}
+  if(b.classList.contains('thm')){$('pop').hidden=true;putSet({theme:d.theme});return}
+  if(b.id==='edit'){editing=!editing;document.body.classList.toggle('editing',editing);b.setAttribute('aria-pressed',editing);if(editing&&view!=='today')location.hash='today';applyLayout();toast(editing?'Drag widgets to move them. Hide what you don\u2019t need.':'Layout saved');return}
+  if(d.hide){const l=curLayout();putSet({layout:{...l,hidden:[...new Set([...(l.hidden||[]),d.hide])]}});return}
+  if(d.show){const l=curLayout();putSet({layout:{...l,hidden:(l.hidden||[]).filter(x=>x!==d.show)}});return}
+  if(b.id==='lg-name'){openDlg(`<h2>Studio name</h2>${fld('studio','Shown in the top left',ST().studio||'')}`,fd=>{putSet({studio:String(fd.get('studio')||'').trim()})});return}
+  if(b.id==='lg-rm'){putSet({logo:''});return}
+  if(b.id==='usecal'){if(!mcp)return;putSet({useCal:!S.settings.useCal});setTimeout(gLoad,0);return}
+  if(d.del){const[l,id]=d.del.split(':');del(l,id);if(l==='posts')igSel='';return}
+  if(d.tmrw){const x=L('todos').find(k=>k.id===d.tmrw);if(x)put('todos',{...x,date:addDays(today(),1)});toast('Moved to tomorrow');return}
+  if(d.doneFu){const x=L('pitches').find(k=>k.id===d.doneFu);if(x){const n=(+x.fu||0)+1,gap=n===1?7:n===2?14:90;put('pitches',{...x,fu:n,next:addDays(today(),gap),stage:x.stage==='To pitch'?'Pitched':x.stage});toast(n===1?'Next follow-up in 1 week':n===2?'Next follow-up in 2 weeks':'Resting until next quarter')}return}
+  if(d.cm!=null){const n=+d.cm;if(!n)calM=today().slice(0,7);else{const[y,m]=calM.split('-').map(Number),x=new Date(y,m-1+n,1);calM=x.getFullYear()+'-'+p2(x.getMonth()+1)}rCal();if(useCal())gLoad();return}
+  if(d.pf){pF=d.pf;rProj();return}
+  if(d.pt){pT=d.pt;rPitch();return}
+  if(d.pv){pV=d.pv;rPitch();return}
+  if(d.sm){sM=d.sm;rSocial();return}
+  if(d.sgo){askSugg(d.sgo);return}
+  if(d.fsel){fSel=d.fsel;$('fed').dataset.for='';rKit();return}
+  if(d.dprev){const x=L('docs').find(k=>k.id===d.dprev);$('dprev').innerHTML=x&&x.asset?`<iframe class="pdfv" src="/_blob/${esc(x.asset)}" title="${esc(x.name)}"></iframe>`:'';return}
+  if(d.eidel!=null){const e=curEst();if(e){const it=[...e.items];it.splice(+d.eidel,1);$('ebuild').dataset.for='';putEst({items:it})}return}
+  if(d.eadd){const[dd,q,r]=d.eadd.split('|'),e=curEst();if(e){$('ebuild').dataset.for='';putEst({items:[...e.items,{d:dd,q:+q,r:+r}]})}return}
+  if(b.id==='eline'){const e=curEst();if(e){$('ebuild').dataset.for='';putEst({items:[...e.items,{d:'',q:1,r:0}]})}return}
+  if(b.id==='enew'){const id=uid();adopt('estimates');eSel=id;put('estimates',{id,client:'New client',project:'',date:today(),valid:addDays(today(),14),status:'Draft',items:[{d:'Creative fee, 1 shoot day',q:1,r:2000}],tax:0,deposit:50,notes:'50% deposit holds the date. Balance due on delivery.'});return}
+  if(b.id==='ecopy'){const e=curEst();if(e)navigator.clipboard.writeText(estText(e)).then(()=>toast('Estimate copied'),()=>toast('Could not copy'));return}
+  if(b.id==='edl'){const e=curEst();if(e)savePDF('est',e);return}
+  if(d.cmode){$('cbuild').dataset.for='';putCon({mode:d.cmode});return}
+  if(b.id==='econ'){const e=curEst();if(e)newContract(e);return}
+  if(b.id==='cnew'){newContract(null);return}
+  if(b.id==='ccopy'){const c=curCon();if(c)navigator.clipboard.writeText(cPlain(c)).then(()=>toast('Contract copied'),()=>toast('Could not copy'));return}
+  if(b.id==='cdl'){const c=curCon();if(c)savePDF('con',c);return}
+  if(b.id==='cai'){const c=curCon();if(!c||!ask)return;b.disabled=true;b.textContent='Reading…';ask(`You are helping a freelance photographer review a client contract before sending it. In ${({en:'English',fr:'French',es:'Spanish'})[LOC.lang]||'English'}, list up to 4 short, plain-language points: anything missing, unclear, or risky for the photographer. No legal advice disclaimers beyond one short line. Contract: ${JSON.stringify(cPlain(c))}`,{modelTier:'default'}).then(r=>{$('cnote').innerHTML=`<div class="where" style="margin-top:12px;white-space:pre-line">${esc(r.text||'')}</div>`}).catch(()=>toast('Could not reach WARM')).finally(()=>{b.disabled=false;b.textContent='Check it with WARM'});return}
+  if(b.id==='eproj'){const e=curEst();if(!e)return;put('projects',{id:uid(),client:e.client,name:e.project,stage:'Booked',fee:Math.round(etotal(e).tot),where:'Estimate accepted.',at:today(),next:'Send the contract and deposit invoice'});toast('Added to Projects');return}
+  if(b.id==='fnew'){const id=uid();adopt('drafts');fSel=id;$('fed').dataset.for='';put('drafts',{id,title:'New draft',subject:'',body:'Hi {name},\n\n\n\n{me}'});return}
+  if(b.id==='fcopy'){const f=L('drafts').find(x=>x.id===fSel),x=L('pitches').find(k=>k.id===$('f-for').value);if(f)navigator.clipboard.writeText(fill(f.subject,x)+'\n\n'+fill(f.body,x)).then(()=>toast('Email copied'),()=>toast('Could not copy'));return}
+  if(b.id==='fai'){const f=L('drafts').find(x=>x.id===fSel),x=L('pitches').find(k=>k.id===$('f-for').value);if(!f||!x||!ask)return;b.disabled=true;b.textContent='Writing…';ask.json(`Rewrite this pitch email from a freelance photographer for this brand, following the Warm Collective pitching method: ${JSON.stringify(COLL.teach.pitching)}. Keep it short, warm and specific, and keep the {portfolio} and {me} placeholders. Brand: ${JSON.stringify({brand:x.brand,contact:x.contact,stage:x.stage,notes:x.notes,warm:x.type==='warm'})}. Current draft: ${JSON.stringify({subject:f.subject,body:f.body})}. Write in ${({en:'English',fr:'French',es:'Spanish'})[LOC.lang]||'English'}. Answer only JSON {"subject":"","body":""}.`,{modelTier:'default'}).then(r=>{if(r&&r.body){adopt('drafts');const id=uid();fSel=id;$('fed').dataset.for='';put('drafts',{id,title:'For '+x.brand,subject:String(r.subject||f.subject),body:String(r.body)});toast('New draft for '+x.brand)}}).catch(()=>toast('Could not reach Claude')).finally(()=>{b.disabled=false});return}
+  if(b.id==='dlinkgo'){const u=$('dlink').value.trim();if(!safeUrl(u))return toast('Use a link that starts with https://');put('docs',{id:uid(),name:u.replace(/^https:\/\/(www\.)?/,'').slice(0,60),url:u,kind:L('docs').some(d=>d.kind==='Portfolio'&&!isS(d))?'Other':'Portfolio',at:today()});$('dlink').value='';return}
+  if(d.redit){editRule(L('rules').find(x=>x.id===d.redit));return}
+  if(d.ridea!=null){const x=IDEAS[+d.ridea];put('rules',{...x,id:uid(),cal:x.kind!=='note'});toast('Rule added');return}
+  if(d.mm){mM=d.mm;rMoney();return}
+  if(d.pupd){const p=L('projects').find(x=>x.id===d.pupd);openDlg(`<h2>Where I'm at</h2><p class="sub">${esc(p.client)} · ${esc(p.name||'')}</p><div class="field"><label for="d-where">Update</label><textarea id="d-where" name="where">${esc(p.where||'')}</textarea></div>${fld('next','Next step',p.next||'')}`,fd=>{put('projects',{...p,where:fd.get('where'),next:fd.get('next'),at:today()})});return}
+  if(d.pedit){editProject(L('projects').find(x=>x.id===d.pedit));return}
+  if(d.pqedit){editPitch(L('pitches').find(x=>x.id===d.pqedit));return}
+  if(d.xr){const x=L('expenses').find(k=>k.id===d.xr);openDlg(`<h2>Receipt</h2><p class="sub">${esc(x.merchant)} · ${money2(x.amt)}</p>${fld('receipt','Link to the receipt (Dropbox, Drive)',x.receipt||'','url')}${assets?`<div class="field"><label for="d-file">Or upload a photo or PDF</label><input type="file" id="d-file" accept="image/*,application/pdf"></div>`:''}`,fd=>{const f=$('d-file')&&$('d-file').files[0];if(f&&assets){assets.upload(f).then(r=>put('expenses',{...x,receiptAsset:r.id})).catch(()=>toast('Upload failed'));return}const u=String(fd.get('receipt')||'');if(u&&!safeUrl(u)){toast('Use a link that starts with https://');return false}put('expenses',{...x,receipt:u})});return}
+  if(d.gsadd){const g=L('goals').find(k=>k.id===d.gsadd);openDlg(`<h2>Add a step</h2>${fld('t','Small step')}`,fd=>{const t=String(fd.get('t')||'').trim();if(!t)return false;put('goals',{...g,steps:[...(g.steps||[]),{t,d:false}]})});return}
+  if(d.ig){igSel=d.ig;rSocial();return}
+  if(b.id==='igadd'){$('igfile').click();return}
+  if(b.id==='igsave'){const p=L('posts').find(x=>x.id===igSel);if(p){put('posts',{...p,cap:$('ig-cap').value,date:$('ig-date').value});toast('Saved')}return}
+  if(b.id==='igpost'){const p=L('posts').find(x=>x.id===igSel);if(p)put('posts',{...p,posted:!p.posted});return}
+});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+  if(d.todo){const x=L('todos').find(k=>k.id===d.todo);if(x)put('todos',{...x,done:el.checked})}
+  if(d.pstage){const x=L('projects').find(k=>k.id===d.pstage);if(x)put('projects',{...x,stage:el.value})}
+  if(d.pst){const x=L('pitches').find(k=>k.id===d.pst);if(x)put('pitches',{...x,stage:el.value})}
+  if(d.pnext){const x=L('pitches').find(k=>k.id===d.pnext);if(x)put('pitches',{...x,next:el.value})}
+  if(d.ist){const x=L('income').find(k=>k.id===d.ist);if(x)put('income',{...x,status:el.value})}
+  if(d.xc){const x=L('expenses').find(k=>k.id===d.xc);if(x)put('expenses',{...x,cat:el.value})}
+  if(d.gstep){const[id,i]=d.gstep.split(':'),g=L('goals').find(k=>k.id===id);if(g){const st=[...g.steps];st[+i]={...st[+i],d:el.checked};put('goals',{...g,steps:st})}}
+  if(d.gmove){const g=L('goals').find(k=>k.id===d.gmove);if(g)put('goals',{...g,col:el.value})}
+  if(d.plan){putSet({plan:{...(S.settings.plan||(sampleOn()?SAMPLE.plan:{})),[d.plan]:+el.value||0}})}
+  if(d.setup){const i=S.setup.findIndex(x=>x.id===d.setup),v={id:d.setup,done:el.checked};if(i>=0)S.setup[i]=v;else S.setup.push(v);render();if(local)saveLocal();else db.collection(BASE+'setup').doc(v.id).set(v).catch(()=>{})}
+  if(el.id==='pv-h')putSet({handle:el.value.trim().replace(/^@/,'')});
+  if(el.id==='pv-f')putSet({followers:el.value.trim()});
+  if(el.id==='pv-b')putSet({bio:el.value});
+  if(el.id==='dfile'){const f=el.files[0];if(f&&assets)assets.upload(f).then(r=>put('docs',{id:uid(),name:f.name,asset:r.id,mime:f.type,kind:/portfolio/i.test(f.name)||!L('docs').some(d=>d.kind==='Portfolio'&&!isS(d))?'Portfolio':'Other',at:today()})).catch(()=>toast('Upload failed'));el.value=''}
+  if(d.dkind){const x=L('docs').find(k=>k.id===d.dkind);if(x)put('docs',{...x,kind:el.value})}
+  if(['f-title','f-subj','f-body'].includes(el.id)){const f=L('drafts').find(x=>x.id===fSel);if(f){$('fed').dataset.for=$('f-for').value;put('drafts',{...f,title:$('f-title').value,subject:$('f-subj').value,body:$('f-body').value})}}
+  if(el.id==='f-for'){$('fed').dataset.for=el.value;const a=document.activeElement;a&&a.blur&&a.blur();rKit()}
+  if(el.id==='csel'){cSel=el.value;$('cbuild').dataset.for='';rCon()}
+  if(d.cf){putCon({[d.cf]:['fee','deposit','delivery','revisions','cancel'].includes(d.cf)?+el.value:el.value})}
+  if(d.cc){const c=curCon();if(c)putCon({clauses:{...(c.clauses||{}),[d.cc]:el.checked}})}
+  if(el.id==='esel'){eSel=el.value;$('ebuild').dataset.for='';rKit()}
+  if(d.ef){const e=curEst();if(e){$('ebuild').dataset.for='';putEst({[d.ef]:el.value})}}
+  if(d.ei){const[i,k]=d.ei.split(':'),e=curEst();if(e){const it=e.items.map((x,j)=>j===+i?{...x,[k]:k==='d'?el.value:+el.value}:x);$('ebuild').dataset.for='';putEst({items:it})}}
+  if(el.id==='rfolder'){const v=el.value.trim();if(v&&!safeUrl(v))return toast('Use a link that starts with https://');putSet({receipts:v})}
+  if(el.id==='x-m'&&!$('x-c').value){const g=guess(el.value);if(g)$('x-c').value=g}
+  if(el.id==='lg-file'){const f=el.files[0];if(f&&assets)assets.upload(f).then(r=>putSet({logo:r.id})).catch(()=>toast('Upload failed'));el.value=''}
+  if(el.id==='igfile'){const fs=[...el.files];if(!assets)return toast('Open this page in Claude to add photos');let top=Math.max(0,...L('posts').map(p=>+p.ord||0));adopt('posts');fs.forEach(f=>assets.upload(f).then(r=>put('posts',{id:uid(),img:r.id,cap:'',ord:++top,date:''})).catch(()=>toast('Upload failed')));el.value=''}
+});
+const form=(id,fn)=>$(id).addEventListener('submit',e=>{e.preventDefault();if(fn()!==false)e.target.reset()});
+form('ftodo',()=>{const t=$('todo-in').value.trim();if(!t)return false;put('todos',{id:uid(),text:t,done:false,date:$('todo-when').value==='tomorrow'?addDays(today(),1):today()})});
+form('finc',()=>{const a=+$('ic-a').value;if(!a||!$('ic-c').value.trim())return false;put('income',{id:uid(),date:$('ic-d').value||today(),client:$('ic-c').value.trim(),what:$('ic-f').value.trim(),amt:a,status:$('ic-s').value})});
+form('fexp',()=>{const a=+$('x-a').value,m=$('x-m').value.trim();if(!a||!m)return false;put('expenses',{id:uid(),date:$('x-d').value||today(),merchant:m,amt:a,cat:$('x-c').value||guess(m),receipt:safeUrl($('x-r').value.trim())})});
+form('fsub',()=>{const n=$('s-n').value.trim(),a=+$('s-a').value;if(!n||!a)return false;put('subs',{id:uid(),name:n,amt:a,every:$('s-e').value,renews:$('s-r').value})});
+form('flife',()=>{const a=+$('l-a').value;if(!a)return false;put('life',{id:uid(),date:$('l-d').value||today(),what:$('l-w').value.trim()||$('l-c').value,cat:$('l-c').value,amt:a})});
+$('fset').addEventListener('submit',e=>{e.preventDefault();putSet({name:$('set-name').value.trim(),studio:$('set-studio').value.trim(),taxPct:+$('set-tax').value||28,city:$('set-city').value.trim(),tz:$('set-tz').value,lang:$('set-lang').value,cur:$('set-cur').value,tier:$('set-tier').value});toast('Saved')});
+$('padd').onclick=()=>editProject();$('radd').onclick=()=>editRule();$('pnew').onclick=()=>editPitch();
+$('gadd').onclick=()=>openDlg(`<h2>New goal</h2>${fld('title','Goal')}${fld('why','Why it matters (optional)')}${sel('col','Where it sits',GCOL.map(g=>g[1]),'Someday')}`,fd=>{const t=String(fd.get('title')||'').trim();if(!t)return false;const col=(GCOL.find(g=>g[1]===fd.get('col'))||GCOL[0])[0];put('goals',{id:uid(),title:t,why:fd.get('why')||'',col,steps:[]})});
+$('clrs').onclick=()=>{putSet({samplesCleared:true});toast('Sample content cleared')};
+$('ppastego').onclick=()=>{let n=0;for(const l of $('ppaste').value.split(/\n/)){const c=l.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(v=>v.trim().replace(/^"|"$/g,''));if(!c[0]||/^brand$/i.test(c[0]))continue;const dt=(c[3]||'').match(/\d{4}-\d{2}-\d{2}/);put('pitches',{id:uid(),type:$('ppastetype').value,brand:c[0],contact:c[1]||'',email:c[2]||'',next:dt?dt[0]:'',notes:c[4]||'',stage:'To pitch'});n++}$('ppaste').value='';toast(n+' brands imported')};
+$('xpastego').onclick=()=>{let n=0;for(const l of $('xpaste').value.split(/\n/)){const c=l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.trim().replace(/^"|"$/g,''));if(c.length<3)continue;const amt=Math.abs(parseFloat(String(c[2]).replace(/[$,]/g,'')));if(!amt)continue;let dt=c[0];const m=dt.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m)dt=(m[3].length===2?'20'+m[3]:m[3])+'-'+p2(m[1])+'-'+p2(m[2]);if(!/^\d{4}-\d{2}-\d{2}$/.test(dt))continue;put('expenses',{id:uid(),date:dt,merchant:c[1],amt,cat:guess(c[1]),receipt:''});n++}$('xpaste').value='';toast(n+' expenses imported')};
+$('xcsv').onclick=async()=>{const Y=String(year),rows=[['Date','Where','Amount','Category','Receipt']].concat(L('expenses').filter(x=>String(x.date).startsWith(Y)).map(x=>[x.date,x.merchant,(+x.amt).toFixed(2),x.cat||'',x.receipt||''])),csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');if(dls){try{await dls.save({filename:'expenses-'+Y+'.csv',data:new Blob([csv],{type:'text/csv'})});return}catch(e){}}try{await navigator.clipboard.writeText(csv);toast('CSV copied')}catch(e){toast('Could not copy')}};
+$('xsort').onclick=async()=>{const un=L('expenses').filter(x=>!x.cat);if(!un.length)return toast('Everything has a category');if(!ask)return toast('Open this page in Claude to sort');$('xsortst').textContent='Sorting '+un.length+'…';
+  try{const r=await ask.json('Sort these business expenses of a freelance photographer into exactly one of these tax categories: '+JSON.stringify(TAX)+'. Expenses: '+JSON.stringify(un.map(x=>({id:x.id,merchant:x.merchant,amount:x.amt})))+'. Answer only JSON: {"items":[{"id":"...","category":"..."}]}. Use "Other" when unsure.',{modelTier:'quick'});let n=0;for(const it of (r&&r.items)||[]){const x=L('expenses').find(k=>k.id===it.id);if(x&&TAX.includes(it.category)){await put('expenses',{...x,cat:it.category});n++}}$('xsortst').textContent=n+' sorted. Check them before they go to your accountant.'}catch(e){$('xsortst').textContent=e&&e.code==='not_granted'?'Allow Claude to sort when asked.':'Could not sort right now.'}};
+$('pcheck').onclick=async()=>{if(!mcp)return toast('Open this page in Claude and connect Gmail');const xs=L('pitches').filter(x=>x.email&&!isS(x));if(!xs.length)return toast('Add your own brands with an email first');$('pstat').textContent='Checking '+xs.length+' contacts…';let n=0;
+  for(const x of xs){try{const r=await mcp.callTool('Gmail','search_threads',{query:'from:'+x.email+' OR to:'+x.email,pageSize:1,view:'THREAD_VIEW_SUMMARY'});const pl=r&&r.payload||{},th=(pl.threads||[])[0],m=th&&th.messages&&th.messages[0];if(m){const dt=new Date(m.date);await put('pitches',{...x,last:isNaN(dt)?'':fmtD(dt),lastSubj:m.subject||'',lastWho:String(m.sender||'').toLowerCase()===x.email.toLowerCase()?'From them':'From you',lastUrl:th.viewUrl||''});n++}}catch(e){if(e&&/connected|granted|reauth/.test(e.code||'')){$('pstat').textContent='Gmail isn\u2019t connected yet. See Setup.';return}}}
+  putSet({gmailOk:true});$('pstat').textContent='Checked '+xs.length+': found email with '+n+'. Only reads, never sends.'};
+/* social drag */
+let drag='';$('ig').addEventListener('dragstart',e=>{const c=e.target.closest('[data-ig]');if(c){drag=c.dataset.ig;try{e.dataTransfer.setData('text/plain',drag)}catch(_){}}});
+$('ig').addEventListener('dragover',e=>{if(drag&&e.target.closest('[data-ig]'))e.preventDefault()});
+$('ig').addEventListener('drop',e=>{const c=e.target.closest('[data-ig]');if(!c||!drag||c.dataset.ig===drag)return;e.preventDefault();adopt('posts');const a=S.posts.find(p=>p.id===drag),b=S.posts.find(p=>p.id===c.dataset.ig);if(a&&b){const oa=a.ord,ob=b.ord;put('posts',{...a,ord:ob});put('posts',{...b,ord:oa})}drag=''});
+/* pitch board drag */
+let bdrag='';
+$('pboard').addEventListener('dragstart',e=>{const c=e.target.closest('[data-bc]');if(!c)return;bdrag=c.dataset.bc;c.classList.add('drag');try{e.dataTransfer.setData('text/plain',bdrag)}catch(_){}});
+$('pboard').addEventListener('dragend',()=>{bdrag='';document.querySelectorAll('.pcol.over,.bc.drag').forEach(x=>x.classList.remove('over','drag'))});
+$('pboard').addEventListener('dragover',e=>{const c=e.target.closest('[data-pcol]');if(!c||!bdrag)return;e.preventDefault();document.querySelectorAll('.pcol.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+$('pboard').addEventListener('drop',e=>{const c=e.target.closest('[data-pcol]');if(!c||!bdrag)return;e.preventDefault();const x=L('pitches').find(k=>k.id===bdrag);if(x&&x.stage!==c.dataset.pcol){put('pitches',{...x,stage:c.dataset.pcol});toast(x.brand+' moved to '+c.dataset.pcol)}bdrag=''});
+/* widget drag (edit mode) */
+let wdrag=null;
+document.addEventListener('dragstart',e=>{const w=e.target.closest&&e.target.closest('.w');if(!w||!editing)return;wdrag=w;w.classList.add('drag');try{e.dataTransfer.setData('text/plain',w.dataset.w);e.dataTransfer.effectAllowed='move'}catch(_){}});
+document.addEventListener('dragend',()=>{if(wdrag)wdrag.classList.remove('drag');wdrag=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('dragover',e=>{if(!wdrag)return;const col=e.target.closest('.wcol');if(!col||!col.id)return;e.preventDefault();document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));const w=e.target.closest('.w');(w&&w!==wdrag?w:col).classList.add('over')});
+document.addEventListener('drop',e=>{if(!wdrag)return;const col=e.target.closest('.wcol');if(!col||!col.id)return;e.preventDefault();const w=e.target.closest('.w');if(w&&w!==wdrag)col.insertBefore(wdrag,w);else if(!w)col.appendChild(wdrag);putSet({layout:curLayout()})});
+
+
+/* ---------- undo: Cmd/Ctrl+Z ---------- */
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){const t=e.target;if(t&&t.matches&&t.matches('input,textarea,select,[contenteditable]'))return;e.preventDefault();undo()}});
+
+/* ---------- yap to estimate ---------- */
+let yrec=null,ybase='';
+function yStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,ta=$('ytext');
+  if(!SR){$('ystat').textContent='Voice isn\u2019t available in this browser. On a Mac, click in the box and press Fn twice to dictate.';ta.focus();return}
+  if(yrec)return;yrec=new SR();yrec.lang=lc();yrec.interimResults=true;yrec.continuous=true;ybase=ta.value?ta.value.replace(/\s*$/,' '):'';let fin='';
+  yrec.onresult=ev=>{let tmp='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else tmp+=r[0].transcript}ta.value=ybase+fin+tmp};
+  yrec.onerror=ev=>{$('ystat').textContent=ev.error==='not-allowed'||ev.error==='service-not-allowed'?'The microphone is blocked here. Click in the box and press Fn twice (Mac) to dictate instead.':'Didn\u2019t catch that. Hold and try again.'};
+  yrec.onend=()=>{yrec=null;$('yhold').classList.remove('on');$('yholdl').textContent=T('Hold to talk')};
+  try{yrec.start();$('yhold').classList.add('on');$('yholdl').textContent=T('Listening…');$('ystat').textContent=T('Let go when you\u2019re done.')}catch(e){yrec=null}}
+function yStop(){if(yrec){try{yrec.stop()}catch(e){}}if($('ystat').textContent===T('Let go when you\u2019re done.'))$('ystat').textContent=''}
+$('yhold').addEventListener('pointerdown',e=>{e.preventDefault();try{$('yhold').setPointerCapture(e.pointerId)}catch(_){}yStart()});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('yhold').addEventListener(t,yStop));
+$('yhold').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();yStart()}});
+$('yhold').addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')yStop()});
+$('ygo').onclick=async()=>{const txt=$('ytext').value.trim();if(txt.length<15){$('ystat').textContent='Say or type a bit more about the project first.';return}
+  if(!ask){$('ystat').textContent='Open this page in Claude to build estimates from your description.';return}
+  const b=$('ygo');b.disabled=true;b.textContent=T('Building…');$('ystat').textContent='';
+  const st=ST(),past=L('estimates').map(e=>({client:e.client,items:e.items,total:etotal(e).tot})),fees=L('projects').map(p=>({client:p.client,name:p.name,fee:p.fee}));
+  try{const r=await ask.json(`You are pricing a job for a freelance photographer/creative in Warm Collective. Follow the Warm Collective pricing method: ${JSON.stringify(COLL.teach.pricing)}. Turn their description into a clear estimate in ${LOC.cur}. Use their past estimates and fees to stay consistent with how they price. Separate the creative fee (per shoot day), usage/licensing (where and how long), retouching per image, pre-production, assistants/crew, equipment, and travel/expenses where relevant. Use realistic market rates for a mid-level professional in ${st.city||'their city'}. Keep 3 to 8 line items. Then explain in 3 to 5 short plain sentences how you got there and what they might adjust. Write text in ${({en:'English',fr:'French',es:'Spanish'})[LOC.lang]||'English'}. Answer only JSON: {"client":"","project":"","items":[{"d":"","q":1,"r":0}],"deposit":50,"notes":"","why":""}. Past estimates: ${JSON.stringify(past)}. Past fees: ${JSON.stringify(fees)}. Description: ${JSON.stringify(txt)}`,{modelTier:'default'});
+    const items=((r&&r.items)||[]).filter(i=>i&&i.d).map(i=>({d:String(i.d),q:+i.q||1,r:+i.r||0}));if(!items.length)throw 0;
+    const id=uid();adopt('estimates');eSel=id;$('ebuild').dataset.for='';
+    await put('estimates',{id,client:String(r.client||'New client'),project:String(r.project||''),date:today(),valid:addDays(today(),14),status:'Draft',items,tax:0,deposit:+r.deposit||50,notes:String(r.notes||'50% deposit holds the date. Balance due on delivery.'),why:String(r.why||''),brief:txt});
+    $('ystat').textContent='Done. Check the numbers below and change anything.';setTimeout(()=>{const x=$('ebuild');x&&x.scrollIntoView({behavior:'smooth',block:'start'})},150)}
+  catch(e){$('ystat').textContent=e&&e.code==='not_granted'?'Allow WARM when Claude asks, then try again.':'Couldn\u2019t build it this time. Try again in a moment.'}
+  finally{b.disabled=false;b.textContent=T('Build my estimate')}};
+
+/* ---------- boot ---------- */
+loadLocal();show();
+async function init(){if(!(window.claude&&claude.use))return;
+  const d=await claude.use('db').catch(()=>null);
+  if(d){db=d;local=false;for(const k of LISTS)S[k]=[];S.settings={};
+    d.collection(BASE+'meta').doc('settings').onSnapshot(s=>{const prev=!!S.settings.useCal;S.settings=s.exists?s.data():{};render();if(!!S.settings.useCal!==prev)gLoad()},()=>{});
+    d.collection('collective').doc('feed').onSnapshot(s2=>{if(s2.exists){const v=s2.data();COLL={...COLL0,...v,teach:{...COLL0.teach,...(v.teach||{})}};render()}},()=>{});
+    for(const k of LISTS)d.collection(BASE+k).onSnapshot(sn=>{S[k]=sn.docs.map(x=>x.data());render()},()=>{});render()}
+  claude.use('user').then(async u=>{if(!u)return;try{const me=await u.me();if(me&&me.name){MEN=me.name.split(/\s+/)[0];render()}}catch(e){}}).catch(()=>{});
+  claude.use('assets').then(a=>{assets=a;render()}).catch(()=>{});
+  claude.use('downloads').then(a=>{dls=a}).catch(()=>{});
+  claude.use('sample').then(a=>{ask=a;render()}).catch(()=>{});
+  claude.use('mcp').then(m=>{if(m){mcp=m;render();if(S.settings.useCal)gLoad()}}).catch(()=>{});
+}
+init();
+}
+</script>
+</body>
+</html>
